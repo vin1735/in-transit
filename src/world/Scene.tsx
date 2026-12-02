@@ -135,9 +135,9 @@ function ExitBanner({ x, z, yaw, lines }: { x: number; z: number; yaw: number; l
 export function Scene() {
   return (
     <>
-      <hemisphereLight args={['#4a4030', '#0a0908', 0.5]} />
-      <ambientLight intensity={0.15} />
-      <directionalLight position={[4, 8, 4]} intensity={0.3} color="#f4d27a" castShadow={false} />
+      <hemisphereLight args={['#6b5c45', '#1a1510', 2]} />
+      <ambientLight intensity={1} />
+      <directionalLight position={[4, 8, 4]} intensity={0.9} color="#f4d27a" castShadow={false} />
       <Floor />
       <Walls />
       {museumLayout.exhibits.map((ex) => (
