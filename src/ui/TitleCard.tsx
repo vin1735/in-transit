@@ -26,7 +26,7 @@ export function TitleCard() {
       </button>
 
       <p className="mt-4 font-mono text-xs text-[#a89a7e]">
-        WASD / arrows to walk · mouse to look · E to read an exhibit
+        WASD / arrows to walk · mouse to look · E to read an exhibit · N/B guided tour · H for help
       </p>
 
       <Link to="/read" className="mt-6 font-mono text-xs text-[#c9a227] underline">

@@ -6,6 +6,8 @@ import { PlayerController } from '../player/PlayerController'
 import { TitleCard } from './TitleCard'
 import { Hud } from './Hud'
 import { ExhibitPanel } from './ExhibitPanel'
+import { Minimap } from './Minimap'
+import { HelpOverlay } from './HelpOverlay'
 import { useGameStore } from '../store/useGameStore'
 
 export function Experience() {
@@ -29,6 +31,8 @@ export function Experience() {
       </Canvas>
       <TitleCard />
       <Hud />
+      <Minimap />
+      <HelpOverlay />
       <ExhibitPanel />
     </div>
   )

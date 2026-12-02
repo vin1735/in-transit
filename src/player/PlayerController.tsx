@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useKeyboard } from './useKeyboard'
 import { resolveCollisions } from './collision'
-import { walls, exhibits, playerSpawn } from '../world/layout'
+import { museumLayout } from '../world/museum'
 import { useGameStore } from '../store/useGameStore'
 
 const EYE_HEIGHT = 1.6
@@ -13,17 +13,43 @@ const MOUSE_SENSITIVITY = 0.0022
 const PLAYER_RADIUS = 0.35
 const HEAD_BOB_SPEED = 9
 const HEAD_BOB_AMOUNT = 0.045
+const GUIDE_SPEED = 12 // m/s — duration derives from distance, clamped below
 
 const prefersReducedMotion =
   typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
+function shortestAngleDelta(from: number, to: number): number {
+  let diff = (to - from) % (Math.PI * 2)
+  if (diff > Math.PI) diff -= Math.PI * 2
+  if (diff < -Math.PI) diff += Math.PI * 2
+  return diff
+}
+
+function easeInOut(t: number): number {
+  return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2
+}
+
 export function PlayerController() {
   const { camera, gl } = useThree()
   const keys = useKeyboard()
+  const { playerSpawn, viewpoints } = museumLayout
   const position = useRef({ x: playerSpawn.x, z: playerSpawn.z })
   const yaw = useRef(playerSpawn.yaw)
   const pitch = useRef(0)
   const bobPhase = useRef(0)
+  const tourIndex = useRef(0) // index into viewpoints; 0 = entrance
+
+  const guide = useRef<{
+    active: boolean
+    elapsed: number
+    duration: number
+    fromX: number
+    fromZ: number
+    fromYaw: number
+    toX: number
+    toZ: number
+    toYaw: number
+  }>({ active: false, elapsed: 0, duration: 1, fromX: 0, fromZ: 0, fromYaw: 0, toX: 0, toZ: 0, toYaw: 0 })
 
   const activeExhibitId = useGameStore((s) => s.activeExhibitId)
   const openExhibit = useGameStore((s) => s.openExhibit)
@@ -31,11 +57,32 @@ export function PlayerController() {
   const setPointerLocked = useGameStore((s) => s.setPointerLocked)
   const setNearbyExhibitId = useGameStore((s) => s.setNearbyExhibitId)
   const setSprinting = useGameStore((s) => s.setSprinting)
+  const toggleMinimap = useGameStore((s) => s.toggleMinimap)
+  const toggleHelp = useGameStore((s) => s.toggleHelp)
+  const setPlayerPosition = useGameStore((s) => s.setPlayerPosition)
 
   const activeExhibitIdRef = useRef(activeExhibitId)
   useEffect(() => {
     activeExhibitIdRef.current = activeExhibitId
   }, [activeExhibitId])
+
+  const startGuide = (index: number) => {
+    const clamped = Math.max(0, Math.min(viewpoints.length - 1, index))
+    tourIndex.current = clamped
+    const target = viewpoints[clamped]
+    const dist = Math.hypot(target.x - position.current.x, target.z - position.current.z)
+    guide.current = {
+      active: true,
+      elapsed: 0,
+      duration: prefersReducedMotion ? 0.001 : Math.max(1.5, Math.min(3, dist / GUIDE_SPEED + 1)),
+      fromX: position.current.x,
+      fromZ: position.current.z,
+      fromYaw: yaw.current,
+      toX: target.x,
+      toZ: target.z,
+      toYaw: yaw.current + shortestAngleDelta(yaw.current, target.yaw),
+    }
+  }
 
   // Pointer lock lifecycle
   useEffect(() => {
@@ -49,6 +96,7 @@ export function PlayerController() {
     }
     const onMouseMove = (e: MouseEvent) => {
       if (document.pointerLockElement !== canvas) return
+      guide.current.active = false
       yaw.current -= e.movementX * MOUSE_SENSITIVITY
       pitch.current -= e.movementY * MOUSE_SENSITIVITY
       pitch.current = Math.max(-Math.PI / 2.2, Math.min(Math.PI / 2.2, pitch.current))
@@ -64,7 +112,7 @@ export function PlayerController() {
     }
   }, [gl, setPointerLocked])
 
-  // Exhibit interaction + exit-panel pointer release
+  // Exhibit interaction, guided tour, minimap/help toggles, escape handling
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.code === 'KeyE' || e.code === 'Enter') && !activeExhibitIdRef.current) {
@@ -75,10 +123,21 @@ export function PlayerController() {
         if (activeExhibitIdRef.current) closeExhibit()
         else if (document.pointerLockElement) document.exitPointerLock()
       }
+      if (!activeExhibitIdRef.current) {
+        if (e.code === 'KeyN' || e.code === 'BracketRight') startGuide(tourIndex.current + 1)
+        if (e.code === 'KeyB' || e.code === 'BracketLeft') startGuide(tourIndex.current - 1)
+        if (e.code === 'KeyM') toggleMinimap()
+        if (e.code === 'KeyH' || e.code === 'Slash') toggleHelp()
+      }
+      // Any movement key interrupts the guided tour.
+      if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
+        guide.current.active = false
+      }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [openExhibit, closeExhibit])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openExhibit, closeExhibit, toggleMinimap, toggleHelp])
 
   // Release pointer lock whenever a panel opens
   useEffect(() => {
@@ -91,7 +150,18 @@ export function PlayerController() {
     const k = keys.current
     const panelOpen = !!activeExhibitIdRef.current
 
-    if (!panelOpen) {
+    if (!panelOpen && guide.current.active) {
+      const g = guide.current
+      g.elapsed += delta
+      const t = Math.min(1, g.elapsed / g.duration)
+      const eased = easeInOut(t)
+      position.current = {
+        x: g.fromX + (g.toX - g.fromX) * eased,
+        z: g.fromZ + (g.toZ - g.fromZ) * eased,
+      }
+      yaw.current = g.fromYaw + (g.toYaw - g.fromYaw) * eased
+      if (t >= 1) g.active = false
+    } else if (!panelOpen) {
       // Keyboard turn (arrow left/right) — independent of mouse look
       if (k.ArrowLeft) yaw.current += TURN_SPEED * delta
       if (k.ArrowRight) yaw.current -= TURN_SPEED * delta
@@ -117,7 +187,7 @@ export function PlayerController() {
           position.current.x + moveX,
           position.current.z + moveZ,
           PLAYER_RADIUS,
-          walls,
+          museumLayout.walls,
         )
         position.current = resolved
 
@@ -125,11 +195,13 @@ export function PlayerController() {
           bobPhase.current += delta * HEAD_BOB_SPEED
         }
       }
+    }
 
+    if (!panelOpen) {
       // Nearby exhibit check
       let nearest: string | null = null
       let nearestDist = Infinity
-      for (const ex of exhibits) {
+      for (const ex of museumLayout.exhibits) {
         const d = Math.hypot(position.current.x - ex.x, position.current.z - ex.z)
         if (d <= ex.interactRadius && d < nearestDist) {
           nearest = ex.entryId
@@ -137,6 +209,7 @@ export function PlayerController() {
         }
       }
       setNearbyExhibitId(nearest)
+      setPlayerPosition({ x: position.current.x, z: position.current.z, yaw: yaw.current })
     }
 
     const bob = !panelOpen && !prefersReducedMotion ? Math.sin(bobPhase.current) * HEAD_BOB_AMOUNT : 0

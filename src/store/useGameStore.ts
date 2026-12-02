@@ -12,6 +12,12 @@ interface GameState {
   setSprinting: (sprinting: boolean) => void
   hasEntered: boolean
   setHasEntered: (entered: boolean) => void
+  minimapOpen: boolean
+  toggleMinimap: () => void
+  helpOpen: boolean
+  toggleHelp: () => void
+  playerPosition: { x: number; z: number; yaw: number }
+  setPlayerPosition: (p: { x: number; z: number; yaw: number }) => void
 }
 
 export const useGameStore = create<GameState>((set) => ({
@@ -26,4 +32,10 @@ export const useGameStore = create<GameState>((set) => ({
   setSprinting: (sprinting) => set({ sprinting }),
   hasEntered: false,
   setHasEntered: (entered) => set({ hasEntered: entered }),
+  minimapOpen: false,
+  toggleMinimap: () => set((s) => ({ minimapOpen: !s.minimapOpen })),
+  helpOpen: false,
+  toggleHelp: () => set((s) => ({ helpOpen: !s.helpOpen })),
+  playerPosition: { x: 0, z: 0, yaw: 0 },
+  setPlayerPosition: (p) => set({ playerPosition: p }),
 }))
