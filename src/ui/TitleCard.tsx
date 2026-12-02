@@ -25,8 +25,9 @@ export function TitleCard() {
         Enter the museum
       </button>
 
-      <p className="mt-4 font-mono text-xs text-[#a89a7e]">
-        WASD / arrows to walk · mouse to look · E to read an exhibit · N/B guided tour · H for help
+      <p className="mt-4 max-w-md font-mono text-xs text-[#a89a7e]">
+        Walk up to a piece (W / ↑), press <span className="text-[#c9a227]">E</span> to read it, then{' '}
+        <span className="text-[#c9a227]">→</span> for the next one. H for help.
       </p>
 
       <Link to="/read" className="mt-6 font-mono text-xs text-[#c9a227] underline">

@@ -8,7 +8,6 @@ import { useGameStore } from '../store/useGameStore'
 const EYE_HEIGHT = 1.6
 const WALK_SPEED = 2.8
 const SPRINT_SPEED = 5
-const TURN_SPEED = 2.2 // rad/s, keyboard turn (no mouse needed)
 const MOUSE_SENSITIVITY = 0.0022
 const PLAYER_RADIUS = 0.35
 const HEAD_BOB_SPEED = 9
@@ -124,13 +123,22 @@ export function PlayerController() {
         else if (document.pointerLockElement) document.exitPointerLock()
       }
       if (!activeExhibitIdRef.current) {
-        if (e.code === 'KeyN' || e.code === 'BracketRight') startGuide(tourIndex.current + 1)
-        if (e.code === 'KeyB' || e.code === 'BracketLeft') startGuide(tourIndex.current - 1)
+        // Right / N: advance to the next stop. Left / B: back to the previous one.
+        // This is the primary way to move through the museum — walk up, read, then
+        // one key takes you to the next piece, the way flipping through a gallery
+        // works, rather than needing to rediscover a corridor by eye every time.
+        if (e.code === 'KeyN' || e.code === 'BracketRight' || e.code === 'ArrowRight') {
+          startGuide(tourIndex.current + 1)
+        }
+        if (e.code === 'KeyB' || e.code === 'BracketLeft' || e.code === 'ArrowLeft') {
+          startGuide(tourIndex.current - 1)
+        }
         if (e.code === 'KeyM') toggleMinimap()
         if (e.code === 'KeyH' || e.code === 'Slash') toggleHelp()
       }
-      // Any movement key interrupts the guided tour.
-      if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
+      // W/A/S/D and up/down still walk freely and interrupt the guided tour —
+      // arrow left/right no longer turn the camera (use the mouse, or A/D to strafe).
+      if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown'].includes(e.code)) {
         guide.current.active = false
       }
     }
@@ -162,10 +170,6 @@ export function PlayerController() {
       yaw.current = g.fromYaw + (g.toYaw - g.fromYaw) * eased
       if (t >= 1) g.active = false
     } else if (!panelOpen) {
-      // Keyboard turn (arrow left/right) — independent of mouse look
-      if (k.ArrowLeft) yaw.current += TURN_SPEED * delta
-      if (k.ArrowRight) yaw.current -= TURN_SPEED * delta
-
       const sprinting = !!(k.ShiftLeft || k.ShiftRight)
       setSprinting(sprinting)
       const speed = sprinting ? SPRINT_SPEED : WALK_SPEED

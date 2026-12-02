@@ -20,6 +20,8 @@ export interface ExhibitPlacement {
   entryId: string
   x: number
   z: number
+  /** Facing direction of the case front — the way a visitor approaching from the doorway looks at it. */
+  yaw: number
   interactRadius: number
 }
 
@@ -28,6 +30,12 @@ export interface Banner {
   z: number
   yaw: number
   lines: string[]
+}
+
+export interface FloorArrow {
+  x: number
+  z: number
+  yaw: number
 }
 
 export interface Viewpoint {
@@ -43,6 +51,7 @@ export interface MuseumLayout {
   exhibits: ExhibitPlacement[]
   doorwayBanners: Banner[]
   exitBanners: Banner[]
+  floorArrows: FloorArrow[]
   viewpoints: Viewpoint[]
   bounds: FloorSpan
   playerSpawn: { x: number; z: number; yaw: number }
@@ -57,6 +66,7 @@ const MIN_CORRIDOR_LENGTH = 18
 const MAX_CORRIDOR_LENGTH = 32
 const EXIT_HALL_SIZE = 10
 const VIEWPOINT_DISTANCE_FROM_VITRINE = 2.4 // must stay under each exhibit's interactRadius (3)
+const WALL_DISPLAY_INSET = 1.3 // how far the wall-mounted case sits in front of the far wall
 
 interface Vec2 {
   x: number
@@ -162,6 +172,7 @@ export function generateLayout(entries: Entry[]): MuseumLayout {
   const exhibits: ExhibitPlacement[] = []
   const doorwayBanners: Banner[] = []
   const exitBanners: Banner[] = []
+  const floorArrows: FloorArrow[] = []
   const viewpoints: Viewpoint[] = []
 
   // Entrance lobby, fixed, matches Phase 1.
@@ -233,22 +244,26 @@ export function generateLayout(entries: Entry[]): MuseumLayout {
     }
 
     // Side walls (b = ±roomSize/2), one of which carries the exit doorway toward v.
+    // The exit sits just past the wall-mounted display (not at room-center), so the
+    // natural path is: walk in, the artifact is straight ahead on the far wall, the
+    // way out is just beyond it — not a branch you'd reach before ever seeing it.
+    const exitDepth = Math.min(roomSize - WALL_DISPLAY_INSET + 1, roomSize - 0.5)
     const exitPoint: Vec2 = {
-      x: roomNear.x + u.x * (roomSize / 2) + v.x * (roomSize / 2),
-      z: roomNear.z + u.z * (roomSize / 2) + v.z * (roomSize / 2),
+      x: roomNear.x + u.x * exitDepth + v.x * (roomSize / 2),
+      z: roomNear.z + u.z * exitDepth + v.z * (roomSize / 2),
     }
     const otherSidePoint: Vec2 = {
-      x: roomNear.x + u.x * (roomSize / 2) - v.x * (roomSize / 2),
-      z: roomNear.z + u.z * (roomSize / 2) - v.z * (roomSize / 2),
+      x: roomNear.x + u.x * exitDepth - v.x * (roomSize / 2),
+      z: roomNear.z + u.z * exitDepth - v.z * (roomSize / 2),
     }
     const sideAId = `${roomId}-side-exit`
     const sideBId = `${roomId}-side-solid`
-    const exitGapCenterA = u.x * (roomSize / 2) // projection of exit midpoint onto the u-axis, used as the gap center along that wall
+    const exitGapCenterA = u.x * exitDepth // projection of exit midpoint onto the u-axis, used as the gap center along that wall
     if (v.x !== 0) {
       // side walls run along Z, at fixed x = exitPoint.x / otherSidePoint.x
       const zA1 = roomNear.z
       const zA2 = roomNear.z + u.z * roomSize
-      const gapCenterZ = roomNear.z + u.z * (roomSize / 2)
+      const gapCenterZ = roomNear.z + u.z * exitDepth
       walls.push(
         ...wallAlongZ(sideAId, exitPoint.x, zA1, zA2, [
           gapCenterZ - CORRIDOR_WIDTH / 2,
@@ -259,7 +274,7 @@ export function generateLayout(entries: Entry[]): MuseumLayout {
     } else {
       const xA1 = roomNear.x
       const xA2 = roomNear.x + u.x * roomSize
-      const gapCenterX = roomNear.x + u.x * (roomSize / 2)
+      const gapCenterX = roomNear.x + u.x * exitDepth
       walls.push(
         ...wallAlongX(sideAId, exitPoint.z, xA1, xA2, [
           gapCenterX - CORRIDOR_WIDTH / 2,
@@ -270,10 +285,18 @@ export function generateLayout(entries: Entry[]): MuseumLayout {
     }
     void exitGapCenterA // (kept for readability of the derivation above; gap centers are computed per-branch)
 
-    // Hero exhibit at the room's center (half depth, centered across the width).
-    const centerX = roomNear.x + u.x * (roomSize / 2)
-    const centerZ = roomNear.z + u.z * (roomSize / 2)
-    exhibits.push({ entryId: entry.id, x: centerX, z: centerZ, interactRadius: 3 })
+    // Hero exhibit mounted flush against the room's far wall (like a painting or a
+    // relic in a wall case) — not floating on a pedestal in the open floor.
+    const displayDepth = roomSize - WALL_DISPLAY_INSET
+    const displayX = roomNear.x + u.x * displayDepth
+    const displayZ = roomNear.z + u.z * displayDepth
+    exhibits.push({
+      entryId: entry.id,
+      x: displayX,
+      z: displayZ,
+      yaw: yawFromDir(u), // case front faces back toward the doorway (same convention as banners)
+      interactRadius: 3.5,
+    })
 
     doorwayBanners.push({
       x: roomNear.x,
@@ -290,10 +313,19 @@ export function generateLayout(entries: Entry[]): MuseumLayout {
       lines: next ? [`Next: ${next.title} · ${next.dateLabel} →`] : ['Exit: What Travelled →'],
     })
 
-    // Guided-tour viewpoint: a fixed distance short of the vitrine (not a fraction of
-    // roomSize), so it's always comfortably inside the exhibit's interact radius,
-    // regardless of how large a given room is (the last room is bigger than the rest).
-    const viewDepth = roomSize / 2 - VIEWPOINT_DISTANCE_FROM_VITRINE
+    // Floor signage: an arrow between the display and the exit doorway, pointing
+    // the way onward, so "where am I headed next" is answered underfoot.
+    const arrowDepth = (displayDepth + exitDepth) / 2
+    floorArrows.push({
+      x: roomNear.x + u.x * arrowDepth + v.x * (roomSize / 5),
+      z: roomNear.z + u.z * arrowDepth + v.z * (roomSize / 5),
+      yaw: yawFromDir(v),
+    })
+
+    // Guided-tour viewpoint: a fixed distance in front of the wall-mounted display
+    // (not a fraction of roomSize), so it's always comfortably inside the exhibit's
+    // interact radius regardless of how large a given room is.
+    const viewDepth = displayDepth - VIEWPOINT_DISTANCE_FROM_VITRINE
     viewpoints.push({
       key: entry.id,
       x: roomNear.x + u.x * viewDepth,
@@ -376,6 +408,7 @@ export function generateLayout(entries: Entry[]): MuseumLayout {
     exhibits,
     doorwayBanners,
     exitBanners,
+    floorArrows,
     viewpoints,
     bounds,
     playerSpawn: { x: 0, z: 0, yaw: 0 },
