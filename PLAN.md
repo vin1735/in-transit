@@ -41,7 +41,9 @@ Source-type coverage: textual, material, visual = 3 of 4 types. Passes the rubri
 
 ## Stack & structure
 
-Vite + React 18 + TypeScript (strict) + `@react-three/fiber` + `@react-three/drei` + `@react-three/postprocessing` + `zustand`. Hash router (GitHub Pages compatible). Tailwind for DOM overlays. Vitest. ESLint + Prettier. `@fontsource` self-hosted fonts (Cormorant Garamond, Source Serif 4, IBM Plex Mono). No deviations from the build prompt's stack choices — all standard and well-supported for this kind of build.
+Vite + React + TypeScript (strict) + `@react-three/fiber` + `@react-three/drei` + `@react-three/postprocessing` + `zustand`. Hash router (GitHub Pages compatible). Tailwind for DOM overlays. Vitest. ESLint + Prettier. `@fontsource` self-hosted fonts (Cormorant Garamond, Source Serif 4, IBM Plex Mono).
+
+**One deviation from the build prompt, flagged per its own instructions:** the prompt specified React 18, but current `@react-three/drei` (v10) requires `@react-three/fiber` v9, which in turn requires React 19. Pinning to React 18 would mean fighting dependency resolution the whole build and missing fixes in the now-current R3F stack. Using React 19 + fiber v9 + drei v10 instead — all other stack choices unchanged.
 
 ```
 /content/entries     01-ea-nasir.md, 02-scythian-comb.md, 03-great-mosque-cordoba.md, 04-mongol-yam.md
