@@ -25,3 +25,7 @@ Things the user owes before Phase 4 (real content pass) can complete. Nothing he
 ## Logged placeholders currently in entry files
 
 (Populated as placeholders are added during Phase 1 — see `[QUOTE NEEDED]`, `[CITATION NEEDED]`, and `[ENTRY TEXT NEEDED]` markers directly in `content/entries/*.md`.)
+
+## Known engineering issue (Phase 2)
+
+- [ ] Room 4 (Mongol yam)'s floating 3D title label above the vitrine doesn't render, for reasons not yet root-caused (the exhibit itself works fully — correct content opens via the `E` key or a direct link). See `CLAUDE.md`'s "Known issues" section for what's already been ruled out. Worth another look during the Phase 3 art pass on that room.
