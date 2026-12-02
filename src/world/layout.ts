@@ -1,3 +1,5 @@
+import type { Entry } from '../content/schema'
+
 export interface WallSegment {
   id: string
   x: number
@@ -7,6 +9,13 @@ export interface WallSegment {
   height: number
 }
 
+export interface FloorSpan {
+  xMin: number
+  xMax: number
+  zMin: number
+  zMax: number
+}
+
 export interface ExhibitPlacement {
   entryId: string
   x: number
@@ -14,8 +23,53 @@ export interface ExhibitPlacement {
   interactRadius: number
 }
 
+export interface Banner {
+  x: number
+  z: number
+  yaw: number
+  lines: string[]
+}
+
+export interface Viewpoint {
+  key: string
+  x: number
+  z: number
+  yaw: number
+}
+
+export interface MuseumLayout {
+  walls: WallSegment[]
+  floorSpans: FloorSpan[]
+  exhibits: ExhibitPlacement[]
+  doorwayBanners: Banner[]
+  exitBanners: Banner[]
+  viewpoints: Viewpoint[]
+  bounds: FloorSpan
+  playerSpawn: { x: number; z: number; yaw: number }
+}
+
 const WALL_HEIGHT = 5.5
 const WALL_THICK = 0.3
+const CORRIDOR_WIDTH = 4
+const ROOM_SIZE = 14
+const LAST_ROOM_SIZE = 20
+const MIN_CORRIDOR_LENGTH = 18
+const MAX_CORRIDOR_LENGTH = 32
+const EXIT_HALL_SIZE = 10
+const VIEWPOINT_DISTANCE_FROM_VITRINE = 2.4 // must stay under each exhibit's interactRadius (3)
+
+interface Vec2 {
+  x: number
+  z: number
+}
+
+function rot90(d: Vec2, clockwise: boolean): Vec2 {
+  return clockwise ? { x: -d.z, z: d.x } : { x: d.z, z: -d.x }
+}
+
+function yawFromDir(d: Vec2): number {
+  return Math.atan2(-d.x, -d.z)
+}
 
 function wallAlongX(id: string, z: number, x1: number, x2: number, gap?: [number, number]): WallSegment[] {
   const xStart = Math.min(x1, x2)
@@ -79,32 +133,251 @@ function wallAlongZ(id: string, x: number, z1: number, z2: number, gap?: [number
   return segments
 }
 
-// Phase-1 greybox: one entrance lobby, one corridor, one room (Solokha / Entry 2).
-// Full serpentine layout generated from the entry list arrives in Phase 2.
+/** 18-32m, scaled (log scale, since year gaps between entries span orders of magnitude) to the gap to the previous entry's sortYear. First corridor (out of the entrance) always uses the midpoint length — there's no "previous entry" to compare it to. */
+function corridorLengthsFor(entries: Entry[]): number[] {
+  const gaps = entries.map((entry, i) => (i === 0 ? null : Math.abs(entry.sortYear - entries[i - 1].sortYear)))
+  const logGaps = gaps.filter((g): g is number => g !== null).map((g) => Math.log(Math.max(g, 1)))
+  const minLog = Math.min(...logGaps)
+  const maxLog = Math.max(...logGaps)
+  const span = maxLog - minLog || 1
+  return gaps.map((g) => {
+    if (g === null) return (MIN_CORRIDOR_LENGTH + MAX_CORRIDOR_LENGTH) / 2
+    const t = (Math.log(Math.max(g, 1)) - minLog) / span
+    return MIN_CORRIDOR_LENGTH + t * (MAX_CORRIDOR_LENGTH - MIN_CORRIDOR_LENGTH)
+  })
+}
 
-export const ENTRANCE = { xMin: -5, xMax: 5, zMin: -6, zMax: 2 }
-export const CORRIDOR = { xMin: -2, xMax: 2, zMin: -30, zMax: -6 }
-export const ROOM = { xMin: -7, xMax: 7, zMin: -44, zMax: -30 }
-const DOORWAY: [number, number] = [-2, 2]
+/**
+ * Generates the whole serpentine layout — entrance, alternating-turn corridors and
+ * rooms for every entry (in sortYear order), and the exit hall — from the entry
+ * list alone. Adding a 5th entry just extends the path; nothing here is per-entry
+ * hard-coded.
+ */
+export function generateLayout(entries: Entry[]): MuseumLayout {
+  const sorted = [...entries].sort((a, b) => a.sortYear - b.sortYear)
+  const corridorLengths = corridorLengthsFor(sorted)
 
-export const walls: WallSegment[] = [
-  ...wallAlongX('entrance-back', ENTRANCE.zMax, ENTRANCE.xMin, ENTRANCE.xMax),
-  ...wallAlongZ('entrance-west', ENTRANCE.xMin, ENTRANCE.zMin, ENTRANCE.zMax),
-  ...wallAlongZ('entrance-east', ENTRANCE.xMax, ENTRANCE.zMin, ENTRANCE.zMax),
-  ...wallAlongX('entrance-corridor-threshold', CORRIDOR.zMax, ENTRANCE.xMin, ENTRANCE.xMax, DOORWAY),
-  ...wallAlongZ('corridor-west', CORRIDOR.xMin, CORRIDOR.zMin, CORRIDOR.zMax),
-  ...wallAlongZ('corridor-east', CORRIDOR.xMax, CORRIDOR.zMin, CORRIDOR.zMax),
-  ...wallAlongX('corridor-room-threshold', ROOM.zMax, ROOM.xMin, ROOM.xMax, DOORWAY),
-  ...wallAlongX('room-north', ROOM.zMin, ROOM.xMin, ROOM.xMax),
-  ...wallAlongZ('room-west', ROOM.xMin, ROOM.zMin, ROOM.zMax),
-  ...wallAlongZ('room-east', ROOM.xMax, ROOM.zMin, ROOM.zMax),
-]
+  const walls: WallSegment[] = []
+  const floorSpans: FloorSpan[] = []
+  const exhibits: ExhibitPlacement[] = []
+  const doorwayBanners: Banner[] = []
+  const exitBanners: Banner[] = []
+  const viewpoints: Viewpoint[] = []
 
-export const floorSpans = [ENTRANCE, CORRIDOR, ROOM]
+  // Entrance lobby, fixed, matches Phase 1.
+  const ENTRANCE: FloorSpan = { xMin: -5, xMax: 5, zMin: -6, zMax: 2 }
+  const ENTRY_DOORWAY: [number, number] = [-2, 2]
+  walls.push(...wallAlongX('entrance-back', ENTRANCE.zMax, ENTRANCE.xMin, ENTRANCE.xMax))
+  walls.push(...wallAlongZ('entrance-west', ENTRANCE.xMin, ENTRANCE.zMin, ENTRANCE.zMax))
+  walls.push(...wallAlongZ('entrance-east', ENTRANCE.xMax, ENTRANCE.zMin, ENTRANCE.zMax))
+  walls.push(
+    ...wallAlongX('entrance-threshold', ENTRANCE.zMin, ENTRANCE.xMin, ENTRANCE.xMax, ENTRY_DOORWAY),
+  )
+  floorSpans.push(ENTRANCE)
+  viewpoints.push({ key: 'entrance', x: 0, z: -1, yaw: 0 })
 
-export const exhibits: ExhibitPlacement[] = [
-  { entryId: 'scythian-comb', x: 0, z: -39, interactRadius: 3 },
-]
+  let cursor: Vec2 = { x: 0, z: ENTRANCE.zMin }
+  let dirIn: Vec2 = { x: 0, z: -1 }
 
-// yaw 0 faces -Z (forward into the museum), matching the default Three.js camera look direction
-export const playerSpawn = { x: 0, z: 0, yaw: 0 }
+  sorted.forEach((entry, i) => {
+    const corridorLen = corridorLengths[i]
+    const roomSize = i === sorted.length - 1 ? LAST_ROOM_SIZE : ROOM_SIZE
+    const clockwise = i % 2 === 1 // alternate turn chirality each room, for the zigzag
+
+    // Corridor i: from cursor to roomNear, along dirIn.
+    const roomNear: Vec2 = { x: cursor.x + dirIn.x * corridorLen, z: cursor.z + dirIn.z * corridorLen }
+    const corridorId = `corridor-${i}`
+    if (dirIn.z !== 0) {
+      floorSpans.push({
+        xMin: cursor.x - CORRIDOR_WIDTH / 2,
+        xMax: cursor.x + CORRIDOR_WIDTH / 2,
+        zMin: Math.min(cursor.z, roomNear.z),
+        zMax: Math.max(cursor.z, roomNear.z),
+      })
+      walls.push(...wallAlongZ(`${corridorId}-a`, cursor.x - CORRIDOR_WIDTH / 2, cursor.z, roomNear.z))
+      walls.push(...wallAlongZ(`${corridorId}-b`, cursor.x + CORRIDOR_WIDTH / 2, cursor.z, roomNear.z))
+    } else {
+      floorSpans.push({
+        xMin: Math.min(cursor.x, roomNear.x),
+        xMax: Math.max(cursor.x, roomNear.x),
+        zMin: cursor.z - CORRIDOR_WIDTH / 2,
+        zMax: cursor.z + CORRIDOR_WIDTH / 2,
+      })
+      walls.push(...wallAlongX(`${corridorId}-a`, cursor.z - CORRIDOR_WIDTH / 2, cursor.x, roomNear.x))
+      walls.push(...wallAlongX(`${corridorId}-b`, cursor.z + CORRIDOR_WIDTH / 2, cursor.x, roomNear.x))
+    }
+
+    // Room i: local frame u = dirIn (depth axis), v = dirOut (perpendicular turn axis).
+    const u = dirIn
+    const v = rot90(u, clockwise)
+    const roomId = `room-${entry.id}`
+
+    // Entry wall (a=0) and far wall (a=roomSize), both spanning b in [-roomSize/2, roomSize/2].
+    const entryGap: [number, number] = [-CORRIDOR_WIDTH / 2, CORRIDOR_WIDTH / 2]
+    if (u.z !== 0) {
+      const entryZ = roomNear.z
+      const farZ = roomNear.z + u.z * roomSize
+      const xMin = roomNear.x - roomSize / 2
+      const xMax = roomNear.x + roomSize / 2
+      walls.push(...wallAlongX(`${roomId}-entry`, entryZ, xMin, xMax, [roomNear.x + entryGap[0], roomNear.x + entryGap[1]]))
+      walls.push(...wallAlongX(`${roomId}-far`, farZ, xMin, xMax))
+      floorSpans.push({ xMin, xMax, zMin: Math.min(entryZ, farZ), zMax: Math.max(entryZ, farZ) })
+    } else {
+      const entryX = roomNear.x
+      const farX = roomNear.x + u.x * roomSize
+      const zMin = roomNear.z - roomSize / 2
+      const zMax = roomNear.z + roomSize / 2
+      walls.push(...wallAlongZ(`${roomId}-entry`, entryX, zMin, zMax, [roomNear.z + entryGap[0], roomNear.z + entryGap[1]]))
+      walls.push(...wallAlongZ(`${roomId}-far`, farX, zMin, zMax))
+      floorSpans.push({ xMin: Math.min(entryX, farX), xMax: Math.max(entryX, farX), zMin, zMax })
+    }
+
+    // Side walls (b = ±roomSize/2), one of which carries the exit doorway toward v.
+    const exitPoint: Vec2 = {
+      x: roomNear.x + u.x * (roomSize / 2) + v.x * (roomSize / 2),
+      z: roomNear.z + u.z * (roomSize / 2) + v.z * (roomSize / 2),
+    }
+    const otherSidePoint: Vec2 = {
+      x: roomNear.x + u.x * (roomSize / 2) - v.x * (roomSize / 2),
+      z: roomNear.z + u.z * (roomSize / 2) - v.z * (roomSize / 2),
+    }
+    const sideAId = `${roomId}-side-exit`
+    const sideBId = `${roomId}-side-solid`
+    const exitGapCenterA = u.x * (roomSize / 2) // projection of exit midpoint onto the u-axis, used as the gap center along that wall
+    if (v.x !== 0) {
+      // side walls run along Z, at fixed x = exitPoint.x / otherSidePoint.x
+      const zA1 = roomNear.z
+      const zA2 = roomNear.z + u.z * roomSize
+      const gapCenterZ = roomNear.z + u.z * (roomSize / 2)
+      walls.push(
+        ...wallAlongZ(sideAId, exitPoint.x, zA1, zA2, [
+          gapCenterZ - CORRIDOR_WIDTH / 2,
+          gapCenterZ + CORRIDOR_WIDTH / 2,
+        ]),
+      )
+      walls.push(...wallAlongZ(sideBId, otherSidePoint.x, zA1, zA2))
+    } else {
+      const xA1 = roomNear.x
+      const xA2 = roomNear.x + u.x * roomSize
+      const gapCenterX = roomNear.x + u.x * (roomSize / 2)
+      walls.push(
+        ...wallAlongX(sideAId, exitPoint.z, xA1, xA2, [
+          gapCenterX - CORRIDOR_WIDTH / 2,
+          gapCenterX + CORRIDOR_WIDTH / 2,
+        ]),
+      )
+      walls.push(...wallAlongX(sideBId, otherSidePoint.z, xA1, xA2))
+    }
+    void exitGapCenterA // (kept for readability of the derivation above; gap centers are computed per-branch)
+
+    // Hero exhibit at the room's center (half depth, centered across the width).
+    const centerX = roomNear.x + u.x * (roomSize / 2)
+    const centerZ = roomNear.z + u.z * (roomSize / 2)
+    exhibits.push({ entryId: entry.id, x: centerX, z: centerZ, interactRadius: 3 })
+
+    doorwayBanners.push({
+      x: roomNear.x,
+      z: roomNear.z,
+      yaw: yawFromDir(u),
+      lines: [entry.unit, entry.title, `${entry.dateLabel} · ${entry.place}`],
+    })
+
+    const next = sorted[i + 1]
+    exitBanners.push({
+      x: exitPoint.x,
+      z: exitPoint.z,
+      yaw: yawFromDir(v),
+      lines: next ? [`Next: ${next.title} · ${next.dateLabel} →`] : ['Exit: What Travelled →'],
+    })
+
+    // Guided-tour viewpoint: a fixed distance short of the vitrine (not a fraction of
+    // roomSize), so it's always comfortably inside the exhibit's interact radius,
+    // regardless of how large a given room is (the last room is bigger than the rest).
+    const viewDepth = roomSize / 2 - VIEWPOINT_DISTANCE_FROM_VITRINE
+    viewpoints.push({
+      key: entry.id,
+      x: roomNear.x + u.x * viewDepth,
+      z: roomNear.z + u.z * viewDepth,
+      yaw: yawFromDir(u),
+    })
+
+    cursor = exitPoint
+    dirIn = v
+  })
+
+  // Exit hall, one more corridor + a simple hall at the end of the path.
+  const exitCorridorLen = (MIN_CORRIDOR_LENGTH + MAX_CORRIDOR_LENGTH) / 2
+  const exitHallNear: Vec2 = { x: cursor.x + dirIn.x * exitCorridorLen, z: cursor.z + dirIn.z * exitCorridorLen }
+  if (dirIn.z !== 0) {
+    floorSpans.push({
+      xMin: cursor.x - CORRIDOR_WIDTH / 2,
+      xMax: cursor.x + CORRIDOR_WIDTH / 2,
+      zMin: Math.min(cursor.z, exitHallNear.z),
+      zMax: Math.max(cursor.z, exitHallNear.z),
+    })
+    walls.push(...wallAlongZ('exit-corridor-a', cursor.x - CORRIDOR_WIDTH / 2, cursor.z, exitHallNear.z))
+    walls.push(...wallAlongZ('exit-corridor-b', cursor.x + CORRIDOR_WIDTH / 2, cursor.z, exitHallNear.z))
+  } else {
+    floorSpans.push({
+      xMin: Math.min(cursor.x, exitHallNear.x),
+      xMax: Math.max(cursor.x, exitHallNear.x),
+      zMin: cursor.z - CORRIDOR_WIDTH / 2,
+      zMax: cursor.z + CORRIDOR_WIDTH / 2,
+    })
+    walls.push(...wallAlongX('exit-corridor-a', cursor.z - CORRIDOR_WIDTH / 2, cursor.x, exitHallNear.x))
+    walls.push(...wallAlongX('exit-corridor-b', cursor.z + CORRIDOR_WIDTH / 2, cursor.x, exitHallNear.x))
+  }
+
+  const u = dirIn
+  const entryGap: [number, number] = [-CORRIDOR_WIDTH / 2, CORRIDOR_WIDTH / 2]
+  if (u.z !== 0) {
+    const entryZ = exitHallNear.z
+    const farZ = exitHallNear.z + u.z * EXIT_HALL_SIZE
+    const xMin = exitHallNear.x - EXIT_HALL_SIZE / 2
+    const xMax = exitHallNear.x + EXIT_HALL_SIZE / 2
+    walls.push(
+      ...wallAlongX('exit-hall-entry', entryZ, xMin, xMax, [exitHallNear.x + entryGap[0], exitHallNear.x + entryGap[1]]),
+    )
+    walls.push(...wallAlongX('exit-hall-far', farZ, xMin, xMax))
+    walls.push(...wallAlongZ('exit-hall-west', xMin, entryZ, farZ))
+    walls.push(...wallAlongZ('exit-hall-east', xMax, entryZ, farZ))
+    floorSpans.push({ xMin, xMax, zMin: Math.min(entryZ, farZ), zMax: Math.max(entryZ, farZ) })
+  } else {
+    const entryX = exitHallNear.x
+    const farX = exitHallNear.x + u.x * EXIT_HALL_SIZE
+    const zMin = exitHallNear.z - EXIT_HALL_SIZE / 2
+    const zMax = exitHallNear.z + EXIT_HALL_SIZE / 2
+    walls.push(
+      ...wallAlongZ('exit-hall-entry', entryX, zMin, zMax, [exitHallNear.z + entryGap[0], exitHallNear.z + entryGap[1]]),
+    )
+    walls.push(...wallAlongZ('exit-hall-far', farX, zMin, zMax))
+    walls.push(...wallAlongX('exit-hall-north', zMin, entryX, farX))
+    walls.push(...wallAlongX('exit-hall-south', zMax, entryX, farX))
+    floorSpans.push({ xMin: Math.min(entryX, farX), xMax: Math.max(entryX, farX), zMin, zMax })
+  }
+
+  viewpoints.push({
+    key: 'exit',
+    x: exitHallNear.x + u.x * (EXIT_HALL_SIZE / 2),
+    z: exitHallNear.z + u.z * (EXIT_HALL_SIZE / 2),
+    yaw: yawFromDir(u),
+  })
+
+  const bounds: FloorSpan = {
+    xMin: Math.min(...floorSpans.map((s) => s.xMin)),
+    xMax: Math.max(...floorSpans.map((s) => s.xMax)),
+    zMin: Math.min(...floorSpans.map((s) => s.zMin)),
+    zMax: Math.max(...floorSpans.map((s) => s.zMax)),
+  }
+
+  return {
+    walls,
+    floorSpans,
+    exhibits,
+    doorwayBanners,
+    exitBanners,
+    viewpoints,
+    bounds,
+    playerSpawn: { x: 0, z: 0, yaw: 0 },
+  }
+}
