@@ -12,9 +12,7 @@ const MOUSE_SENSITIVITY = 0.0022
 const PLAYER_RADIUS = 0.35
 const HEAD_BOB_SPEED = 9
 const HEAD_BOB_AMOUNT = 0.045
-const GUIDE_SPEED = 7 // m/s-ish — duration derives from distance, clamped below
-const MIN_GUIDE_DURATION = 5 // seconds — enough to read the doorway banner mid-glide
-const MAX_GUIDE_DURATION = 8
+const GUIDE_SPEED = 12 // m/s — duration derives from distance, clamped below
 
 const prefersReducedMotion =
   typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -75,9 +73,7 @@ export function PlayerController() {
     guide.current = {
       active: true,
       elapsed: 0,
-      duration: prefersReducedMotion
-        ? 0.001
-        : Math.max(MIN_GUIDE_DURATION, Math.min(MAX_GUIDE_DURATION, dist / GUIDE_SPEED)),
+      duration: prefersReducedMotion ? 0.001 : Math.max(1.5, Math.min(3, dist / GUIDE_SPEED + 1)),
       fromX: position.current.x,
       fromZ: position.current.z,
       fromYaw: yaw.current,
