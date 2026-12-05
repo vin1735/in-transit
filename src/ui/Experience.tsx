@@ -25,7 +25,11 @@ export function Experience() {
 
   return (
     <div className="relative h-screen w-screen overflow-hidden bg-[#0a0908]">
-      <Canvas shadows camera={{ fov: 70, near: 0.1, far: 100, position: [0, 1.6, 0] }}>
+      <Canvas
+        shadows
+        camera={{ fov: 70, near: 0.1, far: 100, position: [0, 1.6, 0] }}
+        gl={{ toneMappingExposure: 1.35 }}
+      >
         <Scene />
         <PlayerController />
       </Canvas>

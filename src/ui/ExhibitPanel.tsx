@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useGameStore } from '../store/useGameStore'
 import { getEntryById, getAdjacentEntries } from '../content/loader'
+import { imageUrl } from '../lib/assetUrl'
 
 const SOURCE_TYPE_LABEL: Record<string, string> = {
   textual: 'Textual',
@@ -46,9 +47,20 @@ export function ExhibitPanel() {
           {entry.dateLabel} · {entry.place}
         </p>
 
-        {entry.images.length === 0 && (
+        {entry.images.length === 0 ? (
           <div className="mb-8 flex h-48 items-center justify-center rounded border border-dashed border-[#4a4030] text-sm text-[#a89a7e]">
             Image pending — see TODO.md
+          </div>
+        ) : (
+          <div className="mb-8 space-y-3">
+            {entry.images.map((image) => (
+              <img
+                key={image.file}
+                src={imageUrl(image.file)}
+                alt={image.alt}
+                className="w-full rounded border border-[#4a4030]"
+              />
+            ))}
           </div>
         )}
 

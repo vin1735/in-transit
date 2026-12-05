@@ -67,6 +67,7 @@ const MAX_CORRIDOR_LENGTH = 32
 const EXIT_HALL_SIZE = 10
 const VIEWPOINT_DISTANCE_FROM_VITRINE = 2.4 // must stay under each exhibit's interactRadius (3)
 const WALL_DISPLAY_INSET = 1.3 // how far the wall-mounted case sits in front of the far wall
+const FLOOR_ARROW_SPACING = 2.2 // metres between chevrons along a path
 
 interface Vec2 {
   x: number
@@ -79,6 +80,19 @@ function rot90(d: Vec2, clockwise: boolean): Vec2 {
 
 function yawFromDir(d: Vec2): number {
   return Math.atan2(-d.x, -d.z)
+}
+
+/** Evenly-spaced points strictly between `from` and `to` (endpoints excluded), for laying floor chevrons along a path. */
+function pointsAlong(from: Vec2, to: Vec2, spacing: number): FloorArrow[] {
+  const dist = Math.hypot(to.x - from.x, to.z - from.z)
+  const count = Math.max(1, Math.round(dist / spacing))
+  const yaw = yawFromDir({ x: to.x - from.x, z: to.z - from.z })
+  const points: FloorArrow[] = []
+  for (let i = 1; i <= count; i++) {
+    const t = i / (count + 1)
+    points.push({ x: from.x + (to.x - from.x) * t, z: from.z + (to.z - from.z) * t, yaw })
+  }
+  return points
 }
 
 function wallAlongX(id: string, z: number, x1: number, x2: number, gap?: [number, number]): WallSegment[] {
@@ -217,6 +231,7 @@ export function generateLayout(entries: Entry[]): MuseumLayout {
       walls.push(...wallAlongX(`${corridorId}-a`, cursor.z - CORRIDOR_WIDTH / 2, cursor.x, roomNear.x))
       walls.push(...wallAlongX(`${corridorId}-b`, cursor.z + CORRIDOR_WIDTH / 2, cursor.x, roomNear.x))
     }
+    floorArrows.push(...pointsAlong(cursor, roomNear, FLOOR_ARROW_SPACING))
 
     // Room i: local frame u = dirIn (depth axis), v = dirOut (perpendicular turn axis).
     const u = dirIn
@@ -313,14 +328,10 @@ export function generateLayout(entries: Entry[]): MuseumLayout {
       lines: next ? [`Next: ${next.title} · ${next.dateLabel} →`] : ['Exit: What Travelled →'],
     })
 
-    // Floor signage: an arrow between the display and the exit doorway, pointing
-    // the way onward, so "where am I headed next" is answered underfoot.
-    const arrowDepth = (displayDepth + exitDepth) / 2
-    floorArrows.push({
-      x: roomNear.x + u.x * arrowDepth + v.x * (roomSize / 5),
-      z: roomNear.z + u.z * arrowDepth + v.z * (roomSize / 5),
-      yaw: yawFromDir(v),
-    })
+    // Floor signage: a chevron path from the display to the exit doorway,
+    // pointing the way onward, so "where am I headed next" is answered
+    // underfoot — not a single ambiguous marker.
+    floorArrows.push(...pointsAlong({ x: displayX, z: displayZ }, exitPoint, FLOOR_ARROW_SPACING))
 
     // Guided-tour viewpoint: a fixed distance in front of the wall-mounted display
     // (not a fraction of roomSize), so it's always comfortably inside the exhibit's
@@ -359,6 +370,7 @@ export function generateLayout(entries: Entry[]): MuseumLayout {
     walls.push(...wallAlongX('exit-corridor-a', cursor.z - CORRIDOR_WIDTH / 2, cursor.x, exitHallNear.x))
     walls.push(...wallAlongX('exit-corridor-b', cursor.z + CORRIDOR_WIDTH / 2, cursor.x, exitHallNear.x))
   }
+  floorArrows.push(...pointsAlong(cursor, exitHallNear, FLOOR_ARROW_SPACING))
 
   const u = dirIn
   const entryGap: [number, number] = [-CORRIDOR_WIDTH / 2, CORRIDOR_WIDTH / 2]

@@ -1,9 +1,16 @@
-import { Text } from '@react-three/drei'
+import { useMemo, useRef } from 'react'
+import * as THREE from 'three'
+import { useFrame } from '@react-three/fiber'
+import { Text, useTexture } from '@react-three/drei'
 import { museumLayout } from './museum'
 import { useGameStore } from '../store/useGameStore'
 import { getEntryById } from '../content/loader'
+import { imageUrl } from '../lib/assetUrl'
+import { estimatePanelSize, type TextLineSpec } from './textMetrics'
 
 const SOLOKHA_ENTRY_ID = 'scythian-comb'
+const SDF_GLYPH_SIZE = 128 // crisper than drei's default (64), worth it for headline-sized banner text
+const ARROW_PULSE_WINDOW = 3000 // ms — matches the spec's "brighten for 3s after a panel closes"
 
 function Floor() {
   return (
@@ -15,7 +22,7 @@ function Floor() {
           receiveShadow
         >
           <boxGeometry args={[span.xMax - span.xMin, 0.1, span.zMax - span.zMin]} />
-          <meshStandardMaterial color="#2b241c" roughness={0.9} />
+          <meshStandardMaterial color="#3a3025" roughness={0.9} />
         </mesh>
       ))}
     </>
@@ -28,20 +35,33 @@ function Walls() {
       {museumLayout.walls.map((wall) => (
         <mesh key={wall.id} position={[wall.x, wall.height / 2, wall.z]} castShadow receiveShadow>
           <boxGeometry args={[wall.hx * 2, wall.height, wall.hz * 2]} />
-          <meshStandardMaterial color="#3a3228" roughness={0.95} />
+          <meshStandardMaterial color="#4a3f30" roughness={0.95} />
         </mesh>
       ))}
     </>
   )
 }
 
+// Alt text has no visual role in 3D — the DOM exhibit panel (src/ui/ExhibitPanel.tsx)
+// renders the same image with real alt text for screen readers.
+function DisplayImage({ file }: { file: string }) {
+  const texture = useTexture(imageUrl(file))
+  texture.colorSpace = THREE.SRGBColorSpace
+  return (
+    <mesh position={[0, 2, 0.02]}>
+      <planeGeometry args={[1.7, 2.1]} />
+      <meshStandardMaterial map={texture} roughness={0.6} />
+    </mesh>
+  )
+}
+
 /** A wall-mounted display case — a recessed frame with the artifact behind glass,
- * spotlit, like a painting or relic in an actual museum. Replaces the old
- * freestanding pedestal-in-the-middle-of-the-room treatment. */
+ * spotlit, like a painting or relic in an actual museum. */
 function WallDisplay({ entryId, x, z, yaw }: { entryId: string; x: number; z: number; yaw: number }) {
   const entry = getEntryById(entryId)
   const openExhibit = useGameStore((s) => s.openExhibit)
   const isSolokha = entryId === SOLOKHA_ENTRY_ID
+  const hasImage = !!entry?.images.length
 
   return (
     <group position={[x, 0, z]} rotation={[0, yaw, 0]}>
@@ -50,48 +70,69 @@ function WallDisplay({ entryId, x, z, yaw }: { entryId: string; x: number; z: nu
         <boxGeometry args={[2.2, 2.6, 0.12]} />
         <meshStandardMaterial color="#120d08" roughness={0.8} />
       </mesh>
-      {/* The artifact "plaque" — a placeholder for the real photo, lit from the front */}
-      <mesh position={[0, 2, 0.02]} onClick={() => openExhibit(entryId)}>
-        <boxGeometry args={[1.7, 2.1, 0.04]} />
-        <meshStandardMaterial color={isSolokha ? '#2a2114' : '#241c14'} roughness={0.5} />
-      </mesh>
+      {/* The artifact — a real image once one's sourced, a clearly-labelled placeholder until then */}
+      {hasImage ? (
+        <DisplayImage file={entry!.images[0].file} />
+      ) : (
+        <>
+          <mesh position={[0, 2, 0.02]} onClick={() => openExhibit(entryId)}>
+            <boxGeometry args={[1.7, 2.1, 0.04]} />
+            <meshStandardMaterial color={isSolokha ? '#3a2e1c' : '#332a1c'} roughness={0.5} />
+          </mesh>
+          <Text
+            position={[0, 2, 0.05]}
+            fontSize={0.09}
+            color="#8a7a5c"
+            anchorX="center"
+            anchorY="middle"
+            material-toneMapped={false}
+            sdfGlyphSize={SDF_GLYPH_SIZE}
+          >
+            IMAGE PENDING
+          </Text>
+        </>
+      )}
       {/* Glass pane in front of the case */}
-      <mesh position={[0, 2, 0.1]} onClick={() => openExhibit(entryId)}>
+      <mesh position={[0, 2, 0.11]} onClick={() => openExhibit(entryId)}>
         <boxGeometry args={[1.9, 2.3, 0.02]} />
         <meshPhysicalMaterial
           color="#c9a227"
           transparent
-          opacity={0.12}
+          opacity={0.1}
           roughness={0.03}
           transmission={0.95}
           thickness={0.05}
         />
       </mesh>
-      {/* Gallery spotlight, angled down onto the case from the front */}
+      {/* Gallery spotlight, angled down onto the case from the front. Intensities are
+          calibrated for three.js's physical (candela) light units, not the old
+          non-physical scale — small numbers here read as nearly dark. */}
       <spotLight
         position={[0, 4.6, 1.4]}
         target-position={[0, 2, 0.1]}
-        angle={0.5}
+        angle={0.55}
         penumbra={0.6}
-        intensity={isSolokha ? 34 : 22}
-        distance={7}
+        intensity={isSolokha ? 420 : 260}
+        distance={8}
         color="#f4d27a"
         castShadow={isSolokha}
       />
       {/* Museum-label plaque below the case */}
       <mesh position={[0, 0.75, 0.08]}>
         <boxGeometry args={[1.4, 0.4, 0.03]} />
-        <meshStandardMaterial color="#1c1712" />
+        <meshStandardMaterial color="#241d14" />
       </mesh>
       {entry && (
         <Text
           position={[0, 0.82, 0.11]}
           fontSize={0.09}
-          color="#e9e2d0"
+          color="#f3ebdd"
           anchorX="center"
           anchorY="middle"
           maxWidth={1.3}
           textAlign="center"
+          material-toneMapped={false}
+          sdfGlyphSize={SDF_GLYPH_SIZE}
           frustumCulled={false}
         >
           {entry.title}
@@ -101,11 +142,13 @@ function WallDisplay({ entryId, x, z, yaw }: { entryId: string; x: number; z: nu
         <Text
           position={[0, 0.65, 0.11]}
           fontSize={0.065}
-          color="#a89a7e"
+          color="#c9b896"
           anchorX="center"
           anchorY="middle"
           maxWidth={1.3}
           textAlign="center"
+          material-toneMapped={false}
+          sdfGlyphSize={SDF_GLYPH_SIZE}
         >
           {`${entry.dateLabel} · ${entry.sourceType.toUpperCase()}`}
         </Text>
@@ -114,59 +157,111 @@ function WallDisplay({ entryId, x, z, yaw }: { entryId: string; x: number; z: nu
   )
 }
 
-function DoorwayBanner({ x, z, yaw, lines }: { x: number; z: number; yaw: number; lines: string[] }) {
+/** A panel whose backing plate is sized to fit its (possibly multi-line) text,
+ * instead of a fixed box the text can overflow. */
+function AutoSizedPanel({
+  x,
+  z,
+  yaw,
+  y,
+  lines,
+  depth = 0.06,
+}: {
+  x: number
+  z: number
+  yaw: number
+  y: number
+  lines: TextLineSpec[]
+  depth?: number
+}) {
+  const { width, height } = useMemo(() => estimatePanelSize(lines), [lines])
+  let cursorY = height / 2 - 0.16 / 2 // start near the top, inside the padding
+
   return (
-    <group position={[x, 4.4, z]} rotation={[0, yaw, 0]}>
+    <group position={[x, y, z]} rotation={[0, yaw, 0]}>
       <mesh>
-        <boxGeometry args={[3.2, 0.9, 0.06]} />
+        <boxGeometry args={[width, height, depth]} />
         <meshStandardMaterial color="#1c1712" />
       </mesh>
-      <Text position={[0, 0.22, 0.04]} fontSize={0.16} color="#c9a227" anchorX="center" anchorY="middle" maxWidth={3}>
-        {lines[0]}
-      </Text>
-      <Text position={[0, -0.05, 0.04]} fontSize={0.14} color="#e9e2d0" anchorX="center" anchorY="middle" maxWidth={3}>
-        {lines[1]}
-      </Text>
-      <Text position={[0, -0.3, 0.04]} fontSize={0.11} color="#a89a7e" anchorX="center" anchorY="middle" maxWidth={3}>
-        {lines[2]}
-      </Text>
+      {lines.map((line, i) => {
+        const lineHeight = line.fontSize * 1.35
+        const thisY = cursorY - lineHeight / 2
+        cursorY -= lineHeight + 0.02
+        return (
+          <Text
+            key={i}
+            position={[0, thisY, depth / 2 + 0.01]}
+            fontSize={line.fontSize}
+            color={i === 0 ? '#c9a227' : i === 1 ? '#f3ebdd' : '#c9b896'}
+            anchorX="center"
+            anchorY="middle"
+            maxWidth={line.maxWidth}
+            material-toneMapped={false}
+            sdfGlyphSize={SDF_GLYPH_SIZE}
+          >
+            {line.text}
+          </Text>
+        )
+      })}
     </group>
   )
+}
+
+function DoorwayBanner({ x, z, yaw, lines }: { x: number; z: number; yaw: number; lines: string[] }) {
+  const specs: TextLineSpec[] = [
+    { text: lines[0], fontSize: 0.16, maxWidth: 3 },
+    { text: lines[1], fontSize: 0.14, maxWidth: 3 },
+    { text: lines[2], fontSize: 0.11, maxWidth: 3 },
+  ]
+  return <AutoSizedPanel x={x} z={z} yaw={yaw} y={4.4} lines={specs} />
 }
 
 function ExitBanner({ x, z, yaw, lines }: { x: number; z: number; yaw: number; lines: string[] }) {
-  return (
-    <group position={[x, 2.6, z]} rotation={[0, yaw, 0]}>
-      <mesh>
-        <boxGeometry args={[2.8, 0.55, 0.05]} />
-        <meshStandardMaterial color="#1c1712" />
-      </mesh>
-      <Text position={[0, 0, 0.035]} fontSize={0.14} color="#c9a227" anchorX="center" anchorY="middle" maxWidth={2.6}>
-        {lines[0]}
-      </Text>
-    </group>
-  )
+  const specs: TextLineSpec[] = [{ text: lines[0], fontSize: 0.14, maxWidth: 2.6 }]
+  return <AutoSizedPanel x={x} z={z} yaw={yaw} y={2.6} lines={specs} depth={0.05} />
 }
 
-/** A glowing arrow on the floor pointing toward the next doorway — wayfinding you
- * don't have to look up for. */
-function FloorArrow({ x, z, yaw }: { x: number; z: number; yaw: number }) {
+const CHEVRON_GEOMETRY = (() => {
+  const shape = new THREE.Shape()
+  shape.moveTo(-0.3, 0.28)
+  shape.lineTo(0.35, 0)
+  shape.lineTo(-0.3, -0.28)
+  shape.lineTo(-0.1, -0.15)
+  shape.lineTo(0.1, 0)
+  shape.lineTo(-0.1, 0.15)
+  shape.closePath()
+  return new THREE.ShapeGeometry(shape)
+})()
+
+/** A chevron lying flat on the floor, one of a path of them leading to the next
+ * doorway. Pulses gently in sequence (phase offset by index along the path),
+ * and brightens for a few seconds right after an exhibit panel closes. */
+function FloorArrow({ x, z, yaw, index }: { x: number; z: number; yaw: number; index: number }) {
+  const materialRef = useRef<THREE.MeshStandardMaterial>(null)
+
+  useFrame(({ clock }) => {
+    const mat = materialRef.current
+    if (!mat) return
+    const pulse = 0.55 + 0.45 * Math.sin(clock.elapsedTime * 1.6 - index * 0.5)
+    const arrowPulseAt = useGameStore.getState().arrowPulseAt
+    const sinceClose = arrowPulseAt ? Date.now() - arrowPulseAt : Infinity
+    const highlight = sinceClose < ARROW_PULSE_WINDOW ? 1 - sinceClose / ARROW_PULSE_WINDOW : 0
+    mat.emissiveIntensity = pulse * (0.9 + highlight * 1.8)
+  })
+
   return (
-    <group position={[x, 0.02, z]} rotation={[-Math.PI / 2, 0, yaw]}>
-      <mesh>
-        <coneGeometry args={[0.45, 1.1, 3]} />
-        <meshStandardMaterial color="#c9a227" emissive="#c9a227" emissiveIntensity={0.9} roughness={0.4} />
-      </mesh>
-    </group>
+    <mesh position={[x, 0.02, z]} rotation={[-Math.PI / 2, 0, yaw]} geometry={CHEVRON_GEOMETRY}>
+      <meshStandardMaterial ref={materialRef} color="#c9a227" emissive="#c9a227" roughness={0.4} />
+    </mesh>
   )
 }
 
 export function Scene() {
   return (
     <>
-      <hemisphereLight args={['#6b5c45', '#1a1510', 2]} />
-      <ambientLight intensity={1} />
-      <directionalLight position={[4, 8, 4]} intensity={0.9} color="#f4d27a" castShadow={false} />
+      <hemisphereLight args={['#8a7555', '#241c14', 1.4]} />
+      <ambientLight intensity={0.6} />
+      <directionalLight position={[4, 8, 4]} intensity={0.5} color="#f4d27a" castShadow={false} />
       <Floor />
       <Walls />
       {museumLayout.exhibits.map((ex) => (
@@ -179,7 +274,7 @@ export function Scene() {
         <ExitBanner key={i} {...b} />
       ))}
       {museumLayout.floorArrows.map((a, i) => (
-        <FloorArrow key={i} {...a} />
+        <FloorArrow key={i} {...a} index={i} />
       ))}
     </>
   )
