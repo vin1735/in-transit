@@ -32,21 +32,38 @@ sourceQuote:
     penalties on those who add foreign customs to their own.
   page: "107"
 corridorIn:
-  label: "Miletus → Black Sea → Solokha"
+  label: "From Ur, c. 1750 BCE → To the Black Sea steppe, c. 400 BCE"
   waypoints:
     - name: Miletus
       lat: 37.53
       lng: 27.28
+    - name: the Bosporus
+      lat: 41.12
+      lng: 29.07
     - name: Olbia
       lat: 46.70
       lng: 31.93
-    - name: Solokha kurgan
+    - name: Solokha (on the Dnieper)
       lat: 47.57
       lng: 34.35
   captions:
     - "Ionian Greek colonists founded Olbia on the Black Sea coast around 650 BCE."
     - "Grain moved south to Greece. Attic pottery and fine metalwork moved north to Scythia."
     - "Scythian nobles bought the goldsmiths' skill. They did not buy the goldsmiths' identity."
+  arch: "From Ur, c. 1750 BCE → To the Black Sea steppe, c. 400 BCE"
+  whereHeaded: >-
+    North of the Black Sea, around 400 BCE, to the burial mound of a
+    Scythian king. Scythians were nomadic horsemen who controlled the
+    western steppe.
+  whatConnects: >-
+    In Ur, metal travelled as cargo. By 400 BCE, the skill to work it
+    travelled too, inside the craftsmen who carried it. Greek colonists
+    from Miletus settled the Black Sea coast around 650 BCE. Port cities
+    like Olbia joined Greek workshops to steppe buyers.
+  whyGlobal: >-
+    Both stops run on trade between people who didn't share a language or
+    a law. One is a customer who complained in writing. The other is a
+    nomad king who hired a foreign artist.
 status: final
 generated:
   - plaque

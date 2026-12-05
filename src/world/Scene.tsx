@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react'
+import { useRef } from 'react'
 import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
 import { Text, useTexture } from '@react-three/drei'
@@ -6,10 +6,11 @@ import { museumLayout } from './museum'
 import { useGameStore } from '../store/useGameStore'
 import { getEntryById } from '../content/loader'
 import { imageUrl } from '../lib/assetUrl'
-import { estimatePanelSize, type TextLineSpec } from './textMetrics'
+import type { TextLineSpec } from './textMetrics'
+import { AutoSizedPanel, SDF_GLYPH_SIZE } from './AutoSizedPanel'
+import { Corridor } from './Corridor'
 
 const SOLOKHA_ENTRY_ID = 'scythian-comb'
-const SDF_GLYPH_SIZE = 128 // crisper than drei's default (64), worth it for headline-sized banner text
 const ARROW_PULSE_WINDOW = 3000 // ms — matches the spec's "brighten for 3s after a panel closes"
 
 function Floor() {
@@ -157,56 +158,6 @@ function WallDisplay({ entryId, x, z, yaw }: { entryId: string; x: number; z: nu
   )
 }
 
-/** A panel whose backing plate is sized to fit its (possibly multi-line) text,
- * instead of a fixed box the text can overflow. */
-function AutoSizedPanel({
-  x,
-  z,
-  yaw,
-  y,
-  lines,
-  depth = 0.06,
-}: {
-  x: number
-  z: number
-  yaw: number
-  y: number
-  lines: TextLineSpec[]
-  depth?: number
-}) {
-  const { width, height } = useMemo(() => estimatePanelSize(lines), [lines])
-  let cursorY = height / 2 - 0.16 / 2 // start near the top, inside the padding
-
-  return (
-    <group position={[x, y, z]} rotation={[0, yaw, 0]}>
-      <mesh>
-        <boxGeometry args={[width, height, depth]} />
-        <meshStandardMaterial color="#1c1712" />
-      </mesh>
-      {lines.map((line, i) => {
-        const lineHeight = line.fontSize * 1.35
-        const thisY = cursorY - lineHeight / 2
-        cursorY -= lineHeight + 0.02
-        return (
-          <Text
-            key={i}
-            position={[0, thisY, depth / 2 + 0.01]}
-            fontSize={line.fontSize}
-            color={i === 0 ? '#c9a227' : i === 1 ? '#f3ebdd' : '#c9b896'}
-            anchorX="center"
-            anchorY="middle"
-            maxWidth={line.maxWidth}
-            material-toneMapped={false}
-            sdfGlyphSize={SDF_GLYPH_SIZE}
-          >
-            {line.text}
-          </Text>
-        )
-      })}
-    </group>
-  )
-}
-
 function DoorwayBanner({ x, z, yaw, lines }: { x: number; z: number; yaw: number; lines: string[] }) {
   const specs: TextLineSpec[] = [
     { text: lines[0], fontSize: 0.16, maxWidth: 3 },
@@ -275,6 +226,9 @@ export function Scene() {
       ))}
       {museumLayout.floorArrows.map((a, i) => (
         <FloorArrow key={i} {...a} index={i} />
+      ))}
+      {museumLayout.corridorContents.map((corridor) => (
+        <Corridor key={corridor.forKey} corridor={corridor} />
       ))}
     </>
   )

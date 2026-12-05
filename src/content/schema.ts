@@ -21,6 +21,13 @@ export const corridorInSchema = z.object({
   label: z.string(),
   waypoints: z.array(waypointSchema),
   captions: z.array(z.string()),
+  // "The connection" — what the corridor teaches, read as an entry arch, then
+  // three panels along the way. Optional so existing entries keep validating
+  // while this content gets filled in one at a time.
+  arch: z.string().optional(),
+  whereHeaded: z.string().optional(),
+  whatConnects: z.string().optional(),
+  whyGlobal: z.string().optional(),
 })
 
 export const sourceQuoteSchema = z.object({

@@ -34,20 +34,30 @@ sourceQuote:
     language would be called "horse-post-stations."
   page: "403–404"
 corridorIn:
-  label: "Karakorum → across the continent"
+  label: "From Córdoba, 987 CE → To the Mongol Empire, 1234–c. 1298 CE"
   waypoints:
     - name: Karakorum
       lat: 47.1925
       lng: 102.845
-    - name: Samarkand
-      lat: 39.6542
-      lng: 66.9597
-    - name: Anatolia (Konya)
-      lat: 37.8713
-      lng: 32.4846
+    - name: Khanbaliq (Beijing)
+      lat: 39.9042
+      lng: 116.4074
   captions:
-    - "The yam linked Karakorum to Anatolia — one administrative network across a continent."
+    - "The yam linked Karakorum to Khanbaliq — one administrative network across a continent."
     - "Polo says four hundred horses waited at each station; the editor's footnote flags that his totals don't multiply out."
+  arch: "From Córdoba, 987 CE → To the Mongol Empire, 1234–c. 1298 CE"
+  whereHeaded: >-
+    The Mongol Empire, the largest land empire in history. Around 1298,
+    the Venetian merchant Marco Polo described its relay stations in
+    detail.
+  whatConnects: >-
+    At Córdoba, technology moved as a gift between rulers, one shipment at
+    a time. The Mongols turned movement itself into a technology. They
+    built a state network of stations, fresh horses and official passes
+    that carried messengers, envoys and merchants across a continent.
+  whyGlobal: >-
+    This is the shift from single exchanges to a system. Connection
+    stopped being an event and became infrastructure.
 status: draft
 generated:
   - plaque

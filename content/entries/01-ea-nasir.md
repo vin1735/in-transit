@@ -24,20 +24,32 @@ sourceQuote:
   text: "[QUOTE NEEDED: Nanni's complaint to Ea-nasir — exact line and line number, once the source PDF is available]"
   page: "[CITATION NEEDED]"
 corridorIn:
-  label: "Dilmun & Magan → the Persian Gulf → Ur"
+  label: "Into the Gulf · c. 1750 BCE"
   waypoints:
-    - name: Dilmun (Bahrain)
-      lat: 26.07
-      lng: 50.56
     - name: Magan (Oman, near Sohar)
       lat: 24.36
       lng: 56.71
+    - name: Dilmun (Bahrain)
+      lat: 26.07
+      lng: 50.56
     - name: Ur
       lat: 30.9625
       lng: 46.1053
   captions:
     - "Dilmun (Bahrain) and Magan (Oman) supplied copper ore to southern Mesopotamia by sea."
     - "A merchant named Ea-nāṣir imported it. A buyer named Nanni complained when it arrived short and low-grade."
+  arch: "Into the Gulf · c. 1750 BCE"
+  whereHeaded: >-
+    Ur, in southern Mesopotamia, around 1750 BCE. Mesopotamia had rich soil
+    but no copper. Every tool and weapon made of metal depended on imports.
+  whatConnects: >-
+    Copper was mined in Magan, in today's Oman, and traded through Dilmun,
+    in today's Bahrain. Merchants in Ur bought it there and shipped it home
+    up the Persian Gulf.
+  whyGlobal: >-
+    Long before empires, a city's survival already depended on strangers
+    across the sea. That meant it also depended on whether those strangers
+    could be trusted.
 status: draft
 generated:
   - plaque

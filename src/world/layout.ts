@@ -45,6 +45,34 @@ export interface Viewpoint {
   yaw: number
 }
 
+export interface CorridorPanel {
+  key: 'whereHeaded' | 'whatConnects' | 'whyGlobal'
+  x: number
+  z: number
+  /** Facing direction when the guided glide pauses here — looking at the panel, not down the hall. */
+  yaw: number
+  text: string
+}
+
+export interface WaypointDot {
+  name: string
+  x: number
+  z: number
+}
+
+export interface CorridorContent {
+  /** The entry this corridor leads into ('exit' for the final corridor into the exit hall). */
+  forKey: string
+  archPosition: { x: number; z: number; yaw: number }
+  archText: string
+  routeStart: Vec2
+  routeEnd: Vec2
+  waypointDots: WaypointDot[]
+  panels: CorridorPanel[]
+  fromYear: number | null
+  toYear: number | null
+}
+
 export interface MuseumLayout {
   walls: WallSegment[]
   floorSpans: FloorSpan[]
@@ -53,6 +81,7 @@ export interface MuseumLayout {
   exitBanners: Banner[]
   floorArrows: FloorArrow[]
   viewpoints: Viewpoint[]
+  corridorContents: CorridorContent[]
   bounds: FloorSpan
   playerSpawn: { x: number; z: number; yaw: number }
 }
@@ -69,7 +98,7 @@ const VIEWPOINT_DISTANCE_FROM_VITRINE = 2.4 // must stay under each exhibit's in
 const WALL_DISPLAY_INSET = 1.3 // how far the wall-mounted case sits in front of the far wall
 const FLOOR_ARROW_SPACING = 2.2 // metres between chevrons along a path
 
-interface Vec2 {
+export interface Vec2 {
   x: number
   z: number
 }
@@ -188,6 +217,7 @@ export function generateLayout(entries: Entry[]): MuseumLayout {
   const exitBanners: Banner[] = []
   const floorArrows: FloorArrow[] = []
   const viewpoints: Viewpoint[] = []
+  const corridorContents: CorridorContent[] = []
 
   // Entrance lobby, fixed, matches Phase 1.
   const ENTRANCE: FloorSpan = { xMin: -5, xMax: 5, zMin: -6, zMax: 2 }
@@ -232,6 +262,49 @@ export function generateLayout(entries: Entry[]): MuseumLayout {
       walls.push(...wallAlongX(`${corridorId}-b`, cursor.z + CORRIDOR_WIDTH / 2, cursor.x, roomNear.x))
     }
     floorArrows.push(...pointsAlong(cursor, roomNear, FLOOR_ARROW_SPACING))
+
+    // Corridor content — "the connections": an entry arch, a route-map floor strip
+    // with waypoint dots, and three alternating-wall panels you pass walking in.
+    // Positions only; the actual words come from this entry's corridorIn frontmatter.
+    {
+      const perp = rot90(dirIn, true)
+      const archPos = { x: cursor.x + dirIn.x * 1.5, z: cursor.z + dirIn.z * 1.5 }
+      const panelSides: Array<1 | -1> = [1, -1, 1]
+      const panelKeys: CorridorPanel['key'][] = ['whereHeaded', 'whatConnects', 'whyGlobal']
+      const panelTs = [0.28, 0.52, 0.76]
+      const panelOffset = CORRIDOR_WIDTH / 2 - 0.08
+      const panels: CorridorPanel[] = panelTs.map((t, idx) => {
+        const side = panelSides[idx]
+        const along = { x: cursor.x + dirIn.x * corridorLen * t, z: cursor.z + dirIn.z * corridorLen * t }
+        const wallX = along.x + perp.x * panelOffset * side
+        const wallZ = along.z + perp.z * panelOffset * side
+        // Facing when paused: looking from the corridor centerline toward the wall (i.e. toward -perp*side).
+        const facing = { x: -perp.x * side, z: -perp.z * side }
+        const text = entry.corridorIn?.[panelKeys[idx]] ?? ''
+        return { key: panelKeys[idx], x: wallX, z: wallZ, yaw: yawFromDir({ x: -facing.x, z: -facing.z }), text }
+      })
+      const prevEntry = i === 0 ? null : sorted[i - 1]
+      const waypoints = entry.corridorIn?.waypoints ?? []
+      const waypointDots: WaypointDot[] = waypoints.map((wp, idx) => {
+        const t = waypoints.length === 1 ? 0.5 : idx / (waypoints.length - 1)
+        return {
+          name: wp.name,
+          x: cursor.x + dirIn.x * corridorLen * (0.12 + t * 0.76),
+          z: cursor.z + dirIn.z * corridorLen * (0.12 + t * 0.76),
+        }
+      })
+      corridorContents.push({
+        forKey: entry.id,
+        archPosition: { x: archPos.x, z: archPos.z, yaw: yawFromDir(dirIn) },
+        archText: entry.corridorIn?.arch ?? entry.corridorIn?.label ?? '',
+        routeStart: { ...cursor },
+        routeEnd: { ...roomNear },
+        waypointDots,
+        panels,
+        fromYear: prevEntry ? prevEntry.sortYear : null,
+        toYear: entry.sortYear,
+      })
+    }
 
     // Room i: local frame u = dirIn (depth axis), v = dirOut (perpendicular turn axis).
     const u = dirIn
@@ -371,6 +444,21 @@ export function generateLayout(entries: Entry[]): MuseumLayout {
     walls.push(...wallAlongX('exit-corridor-b', cursor.z + CORRIDOR_WIDTH / 2, cursor.x, exitHallNear.x))
   }
   floorArrows.push(...pointsAlong(cursor, exitHallNear, FLOOR_ARROW_SPACING))
+  corridorContents.push({
+    forKey: 'exit',
+    archPosition: {
+      x: cursor.x + dirIn.x * 1.5,
+      z: cursor.z + dirIn.z * 1.5,
+      yaw: yawFromDir(dirIn),
+    },
+    archText: 'Four stops, one pattern: people chose what to take',
+    routeStart: { ...cursor },
+    routeEnd: { ...exitHallNear },
+    waypointDots: [],
+    panels: [],
+    fromYear: null,
+    toYear: null,
+  })
 
   const u = dirIn
   const entryGap: [number, number] = [-CORRIDOR_WIDTH / 2, CORRIDOR_WIDTH / 2]
@@ -422,6 +510,7 @@ export function generateLayout(entries: Entry[]): MuseumLayout {
     exitBanners,
     floorArrows,
     viewpoints,
+    corridorContents,
     bounds,
     playerSpawn: { x: 0, z: 0, yaw: 0 },
   }

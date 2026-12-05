@@ -32,12 +32,12 @@ sourceQuote:
     to convey the Islamic message.
   page: "113"
 corridorIn:
-  label: "Damascus → North Africa → al-Andalus; Constantinople → Córdoba by sea"
+  label: "From the steppe, c. 400 BCE → To al-Andalus, 785–987 CE"
   waypoints:
     - name: Damascus
       lat: 33.51
       lng: 36.28
-    - name: Kairouan
+    - name: North Africa (Kairouan)
       lat: 35.68
       lng: 10.10
     - name: Córdoba
@@ -46,6 +46,21 @@ corridorIn:
   captions:
     - "The Umayyad dynasty's architectural vocabulary traveled west from Damascus to al-Andalus."
     - "Greek geometry (Euclid) was translated into Arabic in Baghdad (confirmed, Lecture 1.11)."
+  arch: "From the steppe, c. 400 BCE → To al-Andalus, 785–987 CE"
+  whereHeaded: >-
+    Córdoba, in Muslim Spain (al-Andalus). Abd al-Rahman I escaped Damascus
+    after his family, the Umayyads, were overthrown in 750. He founded a
+    new state in Spain, and in 785 he began its Great Mosque.
+  whatConnects: >-
+    The Greek goldsmith made art for patrons whose customs weren't his.
+    Twelve centuries later, the Byzantine emperor sent glass mosaic to a
+    Muslim caliph in Córdoba. Byzantium was the Greek-speaking eastern half
+    of the Roman Empire. Once again, a technique crossed a political and
+    religious border.
+  whyGlobal: >-
+    Both times, the patron decided what the foreign skill would be used
+    for. Córdoba used a Christian empire's mosaic tradition to decorate a
+    mosque with no human figures at all.
 status: draft
 generated:
   - plaque
