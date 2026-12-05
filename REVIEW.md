@@ -31,4 +31,6 @@ Every piece of derived copy I've written (plaques, "what changed on arrival" bul
 
 ---
 
+**Not in this list, and not `generated: true`:** the new `corridorIn.arch`, `whereHeaded`, `whatConnects`, and `whyGlobal` text on all four entries, added in the corridor-fix pass. That's your own verbatim text from the fix-pass brief, not derived copy — nothing to review here, it's already yours.
+
 **Action needed from you:** approve/edit the non-placeholder items above (Entry 2's three pieces, Entry 3's column-reuse bullet and corridor captions, Entry 4's two bullets and corridor captions), and resolve the Entry 3 Byzantine-glass citation question before Phase 4.
