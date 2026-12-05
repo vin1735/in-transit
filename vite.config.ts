@@ -9,5 +9,8 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   test: {
     environment: 'node',
+    // tests/ is Playwright's (end-to-end, a separate runner/config) — Vitest's
+    // default include glob would otherwise also try to run those as unit tests.
+    exclude: ['node_modules/**', 'tests/**'],
   },
 })

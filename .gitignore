@@ -5,3 +5,5 @@ sources/
 *.log
 .vite/
 node_modules/.tmp/
+test-results/
+playwright-report/
