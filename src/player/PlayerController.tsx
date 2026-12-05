@@ -137,6 +137,14 @@ export function PlayerController() {
   const toggleHelp = useGameStore((s) => s.toggleHelp)
   const setPlayerPosition = useGameStore((s) => s.setPlayerPosition)
   const setHighlightedPanelKey = useGameStore((s) => s.setHighlightedPanelKey)
+  // Zustand notifies subscribers on every set() call regardless of whether the
+  // value actually changed. Calling this unconditionally from high-frequency
+  // events (mousemove, held-key repeat) re-renders every ConnectionPanel on
+  // every event — enough to choke the render loop and starve useFrame deltas.
+  // Only notify when the value genuinely changes.
+  const clearHighlight = () => {
+    if (useGameStore.getState().highlightedPanelKey !== null) setHighlightedPanelKey(null)
+  }
   const activeCorridorPanel = useGameStore((s) => s.activeCorridorPanel)
   const openCorridorPanel = useGameStore((s) => s.openCorridorPanel)
   const closeCorridorPanel = useGameStore((s) => s.closeCorridorPanel)
@@ -168,14 +176,14 @@ export function PlayerController() {
     g.toYaw = yaw.current + shortestAngleDelta(yaw.current, wp.yaw)
     g.highlightPanelKey = wp.highlightPanelKey ?? null
     pendingPauseMs.current = wp.pauseMs ?? 0
-    setHighlightedPanelKey(null)
+    clearHighlight()
   }
 
   const advanceGlide = () => {
     const next = glideQueue.current.shift()
     if (!next) {
       glideSeg.current.active = false
-      setHighlightedPanelKey(null)
+      clearHighlight()
       return
     }
     beginSegmentTo(next)
@@ -203,7 +211,7 @@ export function PlayerController() {
     const onMouseMove = (e: MouseEvent) => {
       if (document.pointerLockElement !== canvas) return
       glideSeg.current.active = false
-      setHighlightedPanelKey(null)
+      clearHighlight()
       yaw.current -= e.movementX * MOUSE_SENSITIVITY
       pitch.current -= e.movementY * MOUSE_SENSITIVITY
       pitch.current = Math.max(-Math.PI / 2.2, Math.min(Math.PI / 2.2, pitch.current))
@@ -253,7 +261,7 @@ export function PlayerController() {
       // Any real movement key cancels the glide and gives control straight back.
       if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
         glideSeg.current.active = false
-        setHighlightedPanelKey(null)
+        clearHighlight()
       }
     }
     window.addEventListener('keydown', onKeyDown)

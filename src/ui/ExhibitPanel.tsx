@@ -117,7 +117,10 @@ export function ExhibitPanel() {
           ))}
         </div>
 
-        <p className="mt-10 border-t border-[#2b241c] pt-6 font-mono text-xs leading-relaxed text-[#a89a7e]">
+        <p
+          data-testid="citation"
+          className="mt-10 border-t border-[#2b241c] pt-6 font-mono text-xs leading-relaxed text-[#a89a7e]"
+        >
           {entry.sourceCitation} {entry.sourcePages}
         </p>
 
