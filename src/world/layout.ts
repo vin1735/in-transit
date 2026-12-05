@@ -94,7 +94,7 @@ const LAST_ROOM_SIZE = 20
 const MIN_CORRIDOR_LENGTH = 18
 const MAX_CORRIDOR_LENGTH = 32
 const EXIT_HALL_SIZE = 10
-const VIEWPOINT_DISTANCE_FROM_VITRINE = 2.4 // must stay under each exhibit's interactRadius (3)
+const VIEWPOINT_DISTANCE_FROM_VITRINE = 3.2 // under each exhibit's interactRadius (3.5); far enough back that the close-up plaque text doesn't crowd the HUD prompt
 const WALL_DISPLAY_INSET = 1.3 // how far the wall-mounted case sits in front of the far wall
 const FLOOR_ARROW_SPACING = 2.2 // metres between chevrons along a path
 
