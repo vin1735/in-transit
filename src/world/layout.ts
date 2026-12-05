@@ -97,6 +97,10 @@ const EXIT_HALL_SIZE = 10
 const VIEWPOINT_DISTANCE_FROM_VITRINE = 3.2 // under each exhibit's interactRadius (3.5); far enough back that the close-up plaque text doesn't crowd the HUD prompt
 const WALL_DISPLAY_INSET = 1.3 // how far the wall-mounted case sits in front of the far wall
 const FLOOR_ARROW_SPACING = 2.2 // metres between chevrons along a path
+// Distance from a corridor's start to its arch panel. The previous room's exit
+// banner ("Next: ...") sits right at the corridor's start facing the same
+// direction, so the arch needs real clearance to not overlap it visually.
+const ARCH_DISTANCE_FROM_CURSOR = 4
 
 export interface Vec2 {
   x: number
@@ -268,7 +272,10 @@ export function generateLayout(entries: Entry[]): MuseumLayout {
     // Positions only; the actual words come from this entry's corridorIn frontmatter.
     {
       const perp = rot90(dirIn, true)
-      const archPos = { x: cursor.x + dirIn.x * 1.5, z: cursor.z + dirIn.z * 1.5 }
+      const archPos = {
+        x: cursor.x + dirIn.x * ARCH_DISTANCE_FROM_CURSOR,
+        z: cursor.z + dirIn.z * ARCH_DISTANCE_FROM_CURSOR,
+      }
       const panelSides: Array<1 | -1> = [1, -1, 1]
       const panelKeys: CorridorPanel['key'][] = ['whereHeaded', 'whatConnects', 'whyGlobal']
       const panelTs = [0.28, 0.52, 0.76]
@@ -447,8 +454,8 @@ export function generateLayout(entries: Entry[]): MuseumLayout {
   corridorContents.push({
     forKey: 'exit',
     archPosition: {
-      x: cursor.x + dirIn.x * 1.5,
-      z: cursor.z + dirIn.z * 1.5,
+      x: cursor.x + dirIn.x * ARCH_DISTANCE_FROM_CURSOR,
+      z: cursor.z + dirIn.z * ARCH_DISTANCE_FROM_CURSOR,
       yaw: yawFromDir(dirIn),
     },
     archText: 'Four stops, one pattern: people chose what to take',

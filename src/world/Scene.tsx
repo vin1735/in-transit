@@ -6,7 +6,7 @@ import { museumLayout } from './museum'
 import { useGameStore } from '../store/useGameStore'
 import { getEntryById } from '../content/loader'
 import { imageUrl } from '../lib/assetUrl'
-import type { TextLineSpec } from './textMetrics'
+import { estimateLineBlock, type TextLineSpec } from './textMetrics'
 import { AutoSizedPanel, SDF_GLYPH_SIZE } from './AutoSizedPanel'
 import { Corridor } from './Corridor'
 
@@ -118,42 +118,70 @@ function WallDisplay({ entryId, x, z, yaw }: { entryId: string; x: number; z: nu
         color="#f4d27a"
         castShadow={isSolokha}
       />
-      {/* Museum-label plaque below the case */}
-      <mesh position={[0, 0.75, 0.08]}>
-        <boxGeometry args={[1.4, 0.4, 0.03]} />
-        <meshStandardMaterial color="#241d14" />
-      </mesh>
-      {entry && (
-        <Text
-          position={[0, 0.82, 0.11]}
-          fontSize={0.09}
-          color="#f3ebdd"
-          anchorX="center"
-          anchorY="middle"
-          maxWidth={1.3}
-          textAlign="center"
-          material-toneMapped={false}
-          sdfGlyphSize={SDF_GLYPH_SIZE}
-          frustumCulled={false}
-        >
-          {entry.title}
-        </Text>
-      )}
-      {entry && (
-        <Text
-          position={[0, 0.65, 0.11]}
-          fontSize={0.065}
-          color="#c9b896"
-          anchorX="center"
-          anchorY="middle"
-          maxWidth={1.3}
-          textAlign="center"
-          material-toneMapped={false}
-          sdfGlyphSize={SDF_GLYPH_SIZE}
-        >
-          {`${entry.dateLabel} · ${entry.sourceType.toUpperCase()}`}
-        </Text>
-      )}
+      {/* Museum-label plaque below the case. Backing plate and the subtitle's
+          position both grow from the title's actual (possibly wrapped) block
+          height, instead of fixed offsets — a long title that wraps to two
+          lines no longer collides with the subtitle sitting below it. */}
+      {entry &&
+        (() => {
+          const plaquePadding = 0.08
+          const plaqueLineGap = 0.03
+          const titleSpec: TextLineSpec = { text: entry.title, fontSize: 0.09, maxWidth: 1.3 }
+          const subtitleSpec: TextLineSpec = {
+            text: `${entry.dateLabel} · ${entry.sourceType.toUpperCase()}`,
+            fontSize: 0.065,
+            maxWidth: 1.3,
+          }
+          const titleHeight = estimateLineBlock(titleSpec).height
+          const subtitleHeight = estimateLineBlock(subtitleSpec).height
+          // The glass pane in front of the case (below) sits right above this
+          // plaque — pin the title's top edge where a single-line title always
+          // sat, and let a wrapped (2+ line) title grow downward from there,
+          // instead of growing symmetrically and pushing the top edge up into
+          // the glass, which dims/occludes it.
+          const titleTopY = 0.8808 // = original single-line titleY (0.82) + half its line height (0.09 * 1.35 / 2)
+          const titleY = titleTopY - titleHeight / 2
+          const subtitleY = titleY - titleHeight / 2 - plaqueLineGap - subtitleHeight / 2
+          const boxTop = titleTopY + plaquePadding
+          const boxBottom = subtitleY - subtitleHeight / 2 - plaquePadding
+          const plaqueHeight = boxTop - boxBottom
+          const plaqueCenterY = (boxTop + boxBottom) / 2
+          return (
+            <>
+              <mesh position={[0, plaqueCenterY, 0.08]}>
+                <boxGeometry args={[1.4, plaqueHeight, 0.03]} />
+                <meshStandardMaterial color="#241d14" />
+              </mesh>
+              <Text
+                position={[0, titleY, 0.11]}
+                fontSize={titleSpec.fontSize}
+                color="#f3ebdd"
+                anchorX="center"
+                anchorY="middle"
+                maxWidth={titleSpec.maxWidth}
+                textAlign="center"
+                material-toneMapped={false}
+                sdfGlyphSize={SDF_GLYPH_SIZE}
+                frustumCulled={false}
+              >
+                {titleSpec.text}
+              </Text>
+              <Text
+                position={[0, subtitleY, 0.11]}
+                fontSize={subtitleSpec.fontSize}
+                color="#c9b896"
+                anchorX="center"
+                anchorY="middle"
+                maxWidth={subtitleSpec.maxWidth}
+                textAlign="center"
+                material-toneMapped={false}
+                sdfGlyphSize={SDF_GLYPH_SIZE}
+              >
+                {subtitleSpec.text}
+              </Text>
+            </>
+          )
+        })()}
     </group>
   )
 }

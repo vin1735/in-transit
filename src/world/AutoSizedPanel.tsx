@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Text } from '@react-three/drei'
-import { estimatePanelSize, type TextLineSpec } from './textMetrics'
+import { estimateLineBlock, estimatePanelSize, type TextLineSpec } from './textMetrics'
 
 export const SDF_GLYPH_SIZE = 128 // crisper than drei's default (64), worth it for headline-sized panel text
 
@@ -38,9 +38,12 @@ export function AutoSizedPanel({
         />
       </mesh>
       {lines.map((line, i) => {
-        const lineHeight = line.fontSize * 1.35
-        const thisY = cursorY - lineHeight / 2
-        cursorY -= lineHeight + 0.02
+        // Use the same (possibly multi-line, wrapped) block height the backing
+        // plate was sized from — not a flat one-line assumption — so a line
+        // that wraps doesn't push the next line's position into its own text.
+        const blockHeight = estimateLineBlock(line).height
+        const thisY = cursorY - blockHeight / 2
+        cursorY -= blockHeight + 0.02
         return (
           <Text
             key={i}
