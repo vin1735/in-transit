@@ -10,10 +10,47 @@ const SOURCE_TYPE_LABEL: Record<string, string> = {
   oral: 'Oral',
 }
 
+function CorridorPanelOverlay({ title, text, onClose }: { title: string; text: string; onClose: () => void }) {
+  return (
+    <div
+      className="fixed inset-0 z-50 overflow-y-auto bg-black/90 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+    >
+      <div className="mx-auto max-w-2xl px-6 py-12 text-[#e9e2d0]">
+        <button
+          onClick={onClose}
+          className="mb-8 rounded border border-[#4a4030] px-3 py-1.5 font-mono text-xs uppercase tracking-wide hover:bg-[#2b241c]"
+        >
+          Esc · Close
+        </button>
+        <p className="mb-2 font-mono text-xs uppercase tracking-wide text-[#c9a227]">The connection</p>
+        <h1 className="mb-6 font-[var(--font-display)] text-3xl leading-tight">{title}</h1>
+        <p className="text-[19px] leading-relaxed" style={{ fontFamily: 'var(--font-body)', maxWidth: '68ch' }}>
+          {text}
+        </p>
+      </div>
+    </div>
+  )
+}
+
 export function ExhibitPanel() {
   const activeExhibitId = useGameStore((s) => s.activeExhibitId)
   const closeExhibit = useGameStore((s) => s.closeExhibit)
   const openExhibit = useGameStore((s) => s.openExhibit)
+  const activeCorridorPanel = useGameStore((s) => s.activeCorridorPanel)
+  const closeCorridorPanel = useGameStore((s) => s.closeCorridorPanel)
+
+  if (activeCorridorPanel) {
+    return (
+      <CorridorPanelOverlay
+        title={activeCorridorPanel.title}
+        text={activeCorridorPanel.text}
+        onClose={closeCorridorPanel}
+      />
+    )
+  }
 
   if (!activeExhibitId) return null
   const entry = getEntryById(activeExhibitId)

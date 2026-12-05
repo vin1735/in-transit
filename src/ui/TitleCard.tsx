@@ -26,8 +26,8 @@ export function TitleCard() {
       </button>
 
       <p className="mt-4 max-w-md font-mono text-xs text-[#a89a7e]">
-        Walk up to a piece (W / ↑), press <span className="text-[#c9a227]">E</span> to read it, then{' '}
-        <span className="text-[#c9a227]">→</span> for the next one. H for help.
+        Walk up to a piece (W / ↑, ← → to turn), press <span className="text-[#c9a227]">E</span> to read it,
+        or press <span className="text-[#c9a227]">&gt;</span> to skip ahead. H for help.
       </p>
 
       <Link to="/read" className="mt-6 font-mono text-xs text-[#c9a227] underline">
