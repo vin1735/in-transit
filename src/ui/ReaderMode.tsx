@@ -34,46 +34,87 @@ export function ReaderMode() {
         <hr className="my-12 border-[#2b241c]" />
 
         {entries.map((entry) => (
-          <section key={entry.id} id={entry.id} className="mb-16 scroll-mt-8">
-            <div className="mb-3 flex flex-wrap items-center gap-3 font-mono text-xs uppercase tracking-wide text-[#c9a227]">
-              <span className="rounded border border-[#c9a227] px-2 py-0.5">{entry.unit}</span>
-              <span className="rounded border border-[#4a4030] px-2 py-0.5 text-[#a89a7e]">
-                {SOURCE_TYPE_LABEL[entry.sourceType]}
-              </span>
-              {entry.status === 'draft' && (
-                <span className="rounded border border-red-700 px-2 py-0.5 text-red-400">Draft</span>
-              )}
-            </div>
+          <div key={entry.id}>
+            {entry.corridorIn?.whereHeaded && (
+              <section className="mb-12 border-l-2 border-[#4a4030] pl-5">
+                <p className="mb-3 font-mono text-xs uppercase tracking-wide text-[#c9a227]">
+                  The connection
+                </p>
+                {entry.corridorIn.arch && (
+                  <p className="mb-4 font-[var(--font-display)] text-xl text-[#e9e2d0]">
+                    {entry.corridorIn.arch}
+                  </p>
+                )}
+                <div
+                  className="space-y-3 text-[17px] leading-relaxed text-[#c9b896]"
+                  style={{ maxWidth: '68ch' }}
+                >
+                  <p>
+                    <span className="font-mono text-xs uppercase text-[#a89a7e]">
+                      Where we&rsquo;re headed —{' '}
+                    </span>
+                    {entry.corridorIn.whereHeaded}
+                  </p>
+                  {entry.corridorIn.whatConnects && (
+                    <p>
+                      <span className="font-mono text-xs uppercase text-[#a89a7e]">
+                        What connects them —{' '}
+                      </span>
+                      {entry.corridorIn.whatConnects}
+                    </p>
+                  )}
+                  {entry.corridorIn.whyGlobal && (
+                    <p>
+                      <span className="font-mono text-xs uppercase text-[#a89a7e]">
+                        Why it&rsquo;s global —{' '}
+                      </span>
+                      {entry.corridorIn.whyGlobal}
+                    </p>
+                  )}
+                </div>
+              </section>
+            )}
+            <section id={entry.id} className="mb-16 scroll-mt-8">
+              <div className="mb-3 flex flex-wrap items-center gap-3 font-mono text-xs uppercase tracking-wide text-[#c9a227]">
+                <span className="rounded border border-[#c9a227] px-2 py-0.5">{entry.unit}</span>
+                <span className="rounded border border-[#4a4030] px-2 py-0.5 text-[#a89a7e]">
+                  {SOURCE_TYPE_LABEL[entry.sourceType]}
+                </span>
+                {entry.status === 'draft' && (
+                  <span className="rounded border border-red-700 px-2 py-0.5 text-red-400">Draft</span>
+                )}
+              </div>
 
-            <h2 className="mb-1 font-[var(--font-display)] text-3xl">{entry.title}</h2>
-            <p className="mb-6 font-mono text-sm text-[#a89a7e]">
-              {entry.dateLabel} · {entry.place}
-            </p>
+              <h2 className="mb-1 font-[var(--font-display)] text-3xl">{entry.title}</h2>
+              <p className="mb-6 font-mono text-sm text-[#a89a7e]">
+                {entry.dateLabel} · {entry.place}
+              </p>
 
-            <blockquote className="mb-6 border-l-2 border-[#c9a227] pl-4 italic">
-              “{entry.sourceQuote.text}”
-              <footer className="mt-2 font-mono text-xs not-italic text-[#a89a7e]">
-                {entry.sourceTitle}, p. {entry.sourceQuote.page}
-              </footer>
-            </blockquote>
+              <blockquote className="mb-6 border-l-2 border-[#c9a227] pl-4 italic">
+                “{entry.sourceQuote.text}”
+                <footer className="mt-2 font-mono text-xs not-italic text-[#a89a7e]">
+                  {entry.sourceTitle}, p. {entry.sourceQuote.page}
+                </footer>
+              </blockquote>
 
-            <div className="space-y-4 text-[19px] leading-relaxed" style={{ maxWidth: '68ch' }}>
-              {entry.body.split('\n\n').map((para, i) => (
-                <p key={i}>{para}</p>
-              ))}
-            </div>
+              <div className="space-y-4 text-[19px] leading-relaxed" style={{ maxWidth: '68ch' }}>
+                {entry.body.split('\n\n').map((para, i) => (
+                  <p key={i}>{para}</p>
+                ))}
+              </div>
 
-            <p className="mt-6 font-mono text-xs leading-relaxed text-[#a89a7e]">
-              {entry.sourceCitation} {entry.sourcePages}
-            </p>
+              <p className="mt-6 font-mono text-xs leading-relaxed text-[#a89a7e]">
+                {entry.sourceCitation} {entry.sourcePages}
+              </p>
 
-            <Link
-              to={`/exhibit/${entry.id}`}
-              className="mt-4 inline-block font-mono text-xs text-[#c9a227] underline print:hidden"
-            >
-              Walk to this exhibit →
-            </Link>
-          </section>
+              <Link
+                to={`/exhibit/${entry.id}`}
+                className="mt-4 inline-block font-mono text-xs text-[#c9a227] underline print:hidden"
+              >
+                Walk to this exhibit →
+              </Link>
+            </section>
+          </div>
         ))}
       </div>
     </div>
