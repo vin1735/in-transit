@@ -37,7 +37,7 @@ sourceQuote:
   page: "107"
   inText: "(Andrea & Overfield, [Year], p. 107)"
 corridorIn:
-  label: "From Ur, c. 1750 BCE → To the Black Sea steppe, c. 400 BCE"
+  label: "From Babylon, c. 1750 BCE → To the Black Sea steppe, c. 400 BCE"
   waypoints:
     - name: Miletus
       lat: 37.53
@@ -55,13 +55,13 @@ corridorIn:
     - "Ionian Greek colonists founded Olbia on the Black Sea coast around 650 BCE."
     - "Grain moved south to Greece. Attic pottery and fine metalwork moved north to Scythia."
     - "Scythian nobles bought the goldsmiths' skill. They did not buy the goldsmiths' identity."
-  arch: "From Ur, c. 1750 BCE → To the Black Sea steppe, c. 400 BCE"
+  arch: "From Babylon, c. 1750 BCE → To the Black Sea steppe, c. 400 BCE"
   whereHeaded: >-
     North of the Black Sea, around 400 BCE, to the burial mound of a
     Scythian king. The Scythians were nomadic pastoralists and horse-riding
     warriors who controlled the western steppe.
   whatConnects: >-
-    In Ur, metal travelled as cargo. By 400 BCE, the skill to work it
+    In Babylon, metal travelled as cargo. By 400 BCE, the skill to work it
     travelled too, inside the craftsmen who carried it. Greek colonists
     from Miletus settled the northern Black Sea coast around 650 BCE. Port
     cities like Olbia joined Greek workshops to steppe buyers.

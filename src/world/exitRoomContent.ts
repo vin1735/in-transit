@@ -3,7 +3,7 @@ import creditsData from '../../content/credits.json'
 // Verbatim from handoff/content/corridors-and-exit.md's "Exit room" section —
 // the user's own synthesis of the thesis, not derived/generated copy.
 export const SYNTHESIS_TEXT =
-  "Four stops, about three thousand years apart at the ends. Copper reached Ur across the Gulf, and a customer held the seller to account in writing. A Greek goldsmith worked for Scythian kings who executed one of their own for becoming Greek. Builders in Córdoba took old skills and Greek geometry and made a house of worship with no images at all. The Mongols turned horses, stations and passes into a network that ran from the Pacific to Anatolia.\n\nIn every case the technology moved. What people did with it was decided where it landed. That is my theme. A technology rarely travels unchanged. People adopt it, then bend it to fit their own needs."
+  "Four stops, about three thousand years apart at the ends. In Babylon, a copper merchant held his supplier to account in writing and claimed the right to reject bad ingots. A Greek goldsmith worked for Scythian kings who executed one of their own for becoming Greek. Builders in Córdoba took old skills and Greek geometry and made a house of worship with no images at all. The Mongols turned horses, stations and passes into a network that ran from the Pacific to Anatolia.\n\nIn every case the technology moved. What people did with it was decided where it landed. That is my theme. A technology rarely travels unchanged. People adopt it, then bend it to fit their own needs."
 
 // The APA citation strings from handoff/FACTS.md, in alphabetical order
 // (ignoring a leading article) per the same file's own instruction. Bracketed

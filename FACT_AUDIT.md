@@ -6,22 +6,42 @@ Every historical claim visible anywhere on the site, checked against `handoff/FA
 
 No historical claims (site title, subtitle, and thesis only — `src/site.config.ts`). Nothing to audit.
 
-## Room 1 — Ur copper letter (`ea-nasir-copper`)
+## Room 1 — Letter from a Babylonian Copper Merchant (`ea-nasir-copper`)
 
-Left alone, per your instruction ("leave it alone, I'll send the text separately"), **except** the corridor text it carries:
+Full entry text and source PDF supplied this pass (`handoff/sources/ea-nasir-sws-2-4.pdf`, *Sources of World Societies* 2-4, pp. 24–25). Checked every claim below against that PDF directly, not just against FACTS.md's summary of it.
 
 | Claim | Support | Action |
 |---|---|---|
-| Doorway banner, plaque, body, citation, quote | — | **Unchanged.** Still `status: draft`, still placeholders. Not touched this pass. |
-| Corridor 0 whereHeaded: "Ur, in southern Mesopotamia, around 1750 BCE." | Entry's own dateLabel/place | Kept. |
-| ~~"Mesopotamia had rich soil but no copper. Every tool and weapon made of metal depended on imports."~~ | Not in FACTS.md | **Cut**, per your handoff doc, until the Ea-nāṣir reading confirms it. |
-| Corridor 0 whyGlobal: ~~"Long before empires, a city's survival..."~~ | FACTS.md: Akkadian period (2334–2154 BCE) predates Ur's letter per Lecture 1.8 chronology, so "long before empires" is wrong | **Replaced** with "A city's survival depended on strangers across the sea, and on whether those strangers could be trusted." |
-| `corridorIn.captions` (Dilmun/Magan geography) | FACTS.md doesn't cover this reading at all yet | Unrendered anywhere in the 3D scene (dead field, see note at bottom) — left as-is, no forbidden terms present. |
+| Nanni (copper merchant) wrote to Ea-nasir (copper smelter); tablet from Babylon; "probably the world's oldest customer-service complaint" | FACTS.md ¶1; confirmed verbatim on source p. 24 | Kept. |
+| Ea-nasir promised Gimil-Sin fine-quality ingots; gave Nanni's messenger (Sit-Sin) bad ones with "take them or go away" | FACTS.md ¶2; confirmed verbatim p. 25 | Kept. |
+| Nanni's money bag deposited with Ea-nasir; messengers sent back empty-handed, through enemy territory | FACTS.md ¶3; confirmed p. 25 | Kept. |
+| "the merchants who trade with Telmun [a trading center on the Persian Gulf]" | FACTS.md ¶4; confirmed verbatim p. 25 (editor's own bracketed gloss) | Kept. |
+| One mina of silver "which I owe (?) you"; 1,080 pounds of copper given to the palace | FACTS.md ¶5; confirmed verbatim p. 25 | Kept. |
+| Threat: accept only fine-quality copper from now on, select/take ingots individually in his own yard, exercise right of rejection | FACTS.md ¶6; confirmed verbatim p. 25 | Kept. |
+| Pull-quote: "What do you take me for, that you treat somebody like me with such contempt?" | Confirmed verbatim p. 25 | Used as the exhibit's sourceQuote, cited `("Letter from a Babylonian Copper Merchant," 2017, p. 25)` per your handoff instruction. |
+| "gentlemen like ourselves" (body, bias paragraph) | Not quoted in FACTS.md's own bullets, but **confirmed verbatim** on source p. 25: "I have sent as messengers gentlemen like ourselves" — a direct quote from the primary source itself | Kept, no flag needed — verified against the source PDF, not invented. |
+| Textbook pairs this letter with a 2-5 letter (ca. 1200 BCE) from Khay, a temple official, to Montuhi, mayor of Elephantine, about poor-quality honey | FACTS.md ¶7; confirmed verbatim p. 25 | Kept. |
+| Translation credit: L. Oppenheim (Ed.), *Letters from Mesopotamia* (1967), pp. 82–83 | FACTS.md citations section; confirmed verbatim in the source's own footnote, p. 24 | Used in `credits.json`'s `ea-nasir-letter` entry. |
+| `place`, `title`, `unit`, `sourceType` | Task instruction | Set to Babylon / "Letter from a Babylonian Copper Merchant" / "Unit 2 – Land of Two Rivers" / textual, exactly as given. |
+| ~~"Ur"~~, ~~Dilmun~~, ~~Magan~~, ~~Bahrain~~, ~~Oman~~, ~~tin~~, ~~bronze~~, ~~cuneiform~~, ~~British Museum~~, any claim about where the copper was mined | FACTS.md: **"Do not use"** list for this entry | **Removed everywhere** — `place`, `coords`, `technology`, `images`, corridor waypoints/captions all rewritten without them. Whole-repo whole-word grep for all nine terms, after the edit, returns zero hits outside this changelog and `FACTS.md` itself. |
+| Vitrine image: `ea-nasir-letter-page.jpg` (the printed translation page, not a tablet photo) | Task instruction + `handoff/images/` | Added as `images[0]`, loaded via `imageUrl()` (`import.meta.env.BASE_URL`), same `WallDisplay`/spotlight code path as every other vitrine — no new rendering code needed. No `heroLabel` override, since (like Entries 2–4's hero images) this image *is* the primary source as printed, not a stand-in supporting object. |
+
+### Corridor 0 (entrance → Room 1)
+
+| Claim | Support | Action |
+|---|---|---|
+| Arch: "Into the Gulf trade · c. 1750 BCE" | `corridors-and-exit.md` | Applied verbatim. |
+| Waypoints: Telmun (generic Persian Gulf dot, no modern country name) → Babylon | `corridors-and-exit.md`; FACTS.md ¶4 | Applied. Previous waypoint list (Magan/Dilmun/Ur) removed entirely. |
+| whereHeaded: "Babylon, around 1750 BCE. A copper merchant named Nanni is about to complain, in writing, about bad copper." | `corridors-and-exit.md` | Applied verbatim. |
+| whatConnects: "Nanni traded alongside the merchants who dealt with Telmun... Copper moved as ingots, value was weighed in silver, and agents carried money and goods between partners who were far apart." | `corridors-and-exit.md`; FACTS.md ¶4–5 | Applied verbatim. |
+| whyGlobal: "A merchant's business depended on strangers far away, and on whether those strangers could be trusted." | `corridors-and-exit.md` — interpretive framing, not a factual claim (same category as other rooms' whyGlobal lines) | Applied verbatim. |
 
 ## Room 2 — Scythian gold comb (`scythian-comb`)
 
 | Claim | Support | Action |
 |---|---|---|
+| Corridor 1 arch/label: ~~"From Ur, c. 1750 BCE..."~~ | Entry 1's `place` is now Babylon, not Ur | **Changed** to "From Babylon, c. 1750 BCE → To the Black Sea steppe, c. 400 BCE." |
+| Corridor 1 whatConnects, first sentence: ~~"In Ur, metal travelled as cargo."~~ | Same | **Changed** to "In Babylon, metal travelled as cargo." Rest of the paragraph unchanged (already matched `corridors-and-exit.md`). |
 | Scythians were nomadic pastoralists, controlled western steppe c. 700–300 BCE, Ukraine/Russia/Georgia(/Armenia/Azerbaijan) | FACTS.md ¶1 | Kept (body, unchanged from your handoff text). |
 | Miletus colonists settled northern Black Sea coast c. 650 BCE; Olbia on the Dnieper estuary; grain south, pottery/metalwork north | FACTS.md ¶2 | Kept. |
 | Comb made c. 400 BCE, likely Greek goldsmith living among Scythians, State Hermitage Museum, found by a Scythian king's skull, likely shows Scyles' death (artistic licence) | FACTS.md ¶4 | Kept. |
@@ -84,7 +104,7 @@ No `README.md` exists yet in this repo (noted in `CLAUDE.md` as Phase 6 scope) �
 
 ## Exit room
 
-Being built this same pass (synthesis wall, bibliography wall, credits wall) using your `corridors-and-exit.md` synthesis-wall text verbatim and the FACTS.md bibliography strings — see the exit-room section of this handoff once built, not yet live as of this writing.
+Synthesis wall's first-stop sentence — ~~"Copper reached Ur across the Gulf, and a customer held the seller to account in writing."~~ — **changed** to "In Babylon, a copper merchant held his supplier to account in writing and claimed the right to reject bad ingots," matching `corridors-and-exit.md` and Entry 1's corrected `place`. Rest of the synthesis paragraph unchanged (already matched verbatim).
 
 ## Dead/unrendered field cleaned anyway
 
@@ -93,3 +113,7 @@ Being built this same pass (synthesis wall, bibliography wall, credits wall) usi
 ## Net result
 
 Re-ran the same greps across `content/` and `src/` after every edit. Zero remaining instances of: the Bosporus, Kairouan, Karakorum, Byzantine glass/mosaic, Ibn Idhari, or the 2021 study, anywhere. "Solokha" has exactly one remaining occurrence, in `src/world/Scene.tsx` (`SOLOKHA_ENTRY_ID`/`isSolokha`) — an internal code identifier that gates a spotlight-intensity number, never rendered as text anywhere on the site. Left it as-is: renaming it would be a pure refactor outside this pass's scope, not a fact-audit fix, and it carries zero risk of ever surfacing the word to a visitor.
+
+## TASK 1 pass (final handoff, Room 1 goes live)
+
+Whole-word, repo-wide grep (`content/`, `src/`, `index.html`) for `Ur`, `cuneiform`, `Dilmun`, `Bahrain`, `Oman`, `Magan`, `tin`, `bronze`, `British Museum` run both before and after this pass's edits. Before: all nine terms' only hits were inside `content/entries/01-ea-nasir.md` (the old placeholder frontmatter/body) plus process docs (`PLAN.md`, `REVIEW.md`, `CLAUDE.md`, old `FIXLOG.md` entries — historical records, not rendered site content). After: zero hits anywhere in rendered site content. Room 1, Corridor 0, the Corridor 1 arch/whatConnects first sentence, and the exit-room synthesis wall's first-stop sentence are all updated — see the rows above.
