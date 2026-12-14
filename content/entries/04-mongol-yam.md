@@ -26,13 +26,6 @@ images:
   - file: paiza.png
     alt: "Safe Conduct Pass (Paiza), late 13th century, Yuan-Dynasty China, The Metropolitan Museum of Art"
     creditId: paiza-met
-  - file: gerege.png
-    alt: "A Decree Plaque (Gerege) of Genghis Khan, Inner Mongolia Museum"
-    creditId: gerege-inner-mongolia
-supportingImage:
-  file: gerege.png
-  alt: "A Decree Plaque (Gerege) of Genghis Khan, Inner Mongolia Museum"
-  creditId: gerege-inner-mongolia
 plaque: >-
   Ögedei Khan founded the yam in 1234: relay posts with fresh horses every
   twenty-five to thirty miles, standardised across the empire and, per

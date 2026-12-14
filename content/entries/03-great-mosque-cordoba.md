@@ -12,9 +12,9 @@ coords:
   lng: -4.7794
 technology: >-
   Building technology meets a new faith: horseshoe and two-tier arches with
-  alternating-colour voussoirs, carved geometric and vegetal patterns, and a
-  reused 9th-century marble capital, all bent to Islamic aniconic rules
-  (no human or animal figures in a place of worship)
+  alternating-colour voussoirs and carved geometric and vegetal patterns,
+  all bent to Islamic aniconic rules (no human or animal figures in a
+  place of worship)
 sourceTitle: "Great Mosque of Córdoba, Spain, and Gate of Al Hakam II, Detail (987)"
 sourceType: visual
 sourceCitation: >-
@@ -32,20 +32,12 @@ images:
   - file: cordoba-textbook-gate.jpg
     alt: "Gate of Al Hakam II, detail, textbook photograph"
     creditId: cordoba-textbook-gate
-  - file: cordoba-marble-capital.jpg
-    alt: "9th-century marble capital used in the Great Mosque of Córdoba, Archaeological Museum, Madrid"
-    creditId: cordoba-marble-capital-knutson
-supportingImage:
-  file: cordoba-marble-capital.jpg
-  alt: "9th-century marble capital used in the Great Mosque of Córdoba, Archaeological Museum, Madrid"
-  creditId: cordoba-marble-capital-knutson
 plaque: >-
   The Great Mosque grew for two centuries, 785 to 987. Builders used
   horseshoe and two-tier arches with alternating-colour voussoirs and carved
   geometric and vegetal patterns — no human or animal figures, under Islamic
   aniconic rules.
 changedOnArrival:
-  - "A 9th-century marble capital used in the mosque is now in the Archaeological Museum, Madrid (Lecture 1.11) — a sign of the carving skill already at work in Córdoba."
   - "Scholars in Baghdad translated Euclid's Elements into Arabic. Córdoba's builders used that geometry, not human figures, which a place of worship treated as idolatry."
 corridorIn:
   label: "From the steppe, c. 400 BCE → To al-Andalus, 785–987 CE"
@@ -90,6 +82,6 @@ My primary source is visual. It is two photographs: one of the mosque's interior
 
 The source has biases I have to account for. The first is a blind spot. These photographs show the most expensive building in the city, made for rulers and religious leaders. They tell me nothing about how ordinary people in Córdoba lived or prayed. The second is timing. The mosque was built and expanded across two centuries, so an image dated 987 shows the work of several rulers at once, not one moment. The third belongs to the textbook. Its introduction defines the mosque by comparing it with the cathedrals of medieval Christian Europe, which measures an Islamic building against a European one. That is the habit of Eurocentrism this course warned me about. The photographs are also modern, and a photographer chose every angle and every shadow.
 
-My theme sits in how the mosque was made. Very little of its knowledge started in Córdoba. Abd ar-Rahman's family came from Damascus. The land he ruled had been Visigothic for centuries. A ninth-century marble capital from the mosque, now in Madrid, shows how much carving skill was in use there. The geometry came from a learned world that reached far beyond Spain. Muslim scholars built on Greek, Persian and Indian knowledge, and scholars in Baghdad translated Euclid's Elements, the Greek book of geometry, into Arabic. The builders of Córdoba took these tools and bent them to a new rule. They kept the columns, the arches and the mathematics, and they left out the images.
+My theme sits in how the mosque was made. Very little of its knowledge started in Córdoba. Abd ar-Rahman's family came from Damascus. The land he ruled had been Visigothic for centuries. The geometry came from a learned world that reached far beyond Spain. Muslim scholars built on Greek, Persian and Indian knowledge, and scholars in Baghdad translated Euclid's Elements, the Greek book of geometry, into Arabic. The builders of Córdoba took these tools and bent them to a new rule. They kept the columns, the arches and the mathematics, and they left out the images.
 
 The significance is what Córdoba connected. Its library held 400,000 books, and the Indian game of chess entered continental Europe through the city. The mosque stands at that meeting point: Syria and Iberia, Greek learning and Arabic translation, a Visigothic past and an Umayyad present. It also shows the same choice my comb entry showed. The Scythians took Greek goldsmithing and still executed a king for becoming Greek. The builders of Córdoba took old skills and older learning and used them to make a house of worship with no images at all. The technique travelled. What it was allowed to show was decided at home.
