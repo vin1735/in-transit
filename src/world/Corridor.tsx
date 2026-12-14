@@ -105,6 +105,12 @@ function RouteMap({ corridor }: { corridor: CorridorContent }) {
               <sphereGeometry args={[0.1, 12, 12]} />
               <meshStandardMaterial color="#c9a227" emissive="#c9a227" emissiveIntensity={0.8} />
             </mesh>
+            {/* troika/drei <Text> defaults to a double-sided plane — seen from
+                behind (e.g. walking the corridor in reverse, or just turning
+                around to look back), the same texture reads mirrored. Render
+                a front copy and a back copy, each single-sided, so the name
+                reads correctly from either direction instead of backwards
+                from one of them. */}
             <Text
               position={[0.5, 0.3, 0]}
               fontSize={0.1}
@@ -112,6 +118,20 @@ function RouteMap({ corridor }: { corridor: CorridorContent }) {
               anchorX="left"
               anchorY="middle"
               material-toneMapped={false}
+              material-side={THREE.FrontSide}
+              sdfGlyphSize={SDF_GLYPH_SIZE}
+            >
+              {dot.name}
+            </Text>
+            <Text
+              position={[0.5, 0.3, 0]}
+              rotation={[0, Math.PI, 0]}
+              fontSize={0.1}
+              color="#e9e2d0"
+              anchorX="left"
+              anchorY="middle"
+              material-toneMapped={false}
+              material-side={THREE.FrontSide}
               sdfGlyphSize={SDF_GLYPH_SIZE}
             >
               {dot.name}
