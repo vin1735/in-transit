@@ -69,3 +69,33 @@ Each corridor's arch panel sat only 1.5m past the previous room's exit banner ("
 ### Banner template: a genuinely too-wide board, caught by the new occlusion test
 
 Building the fixed-size "one banner template" this pass (doorway/exit/arch all share `BANNER_BOARD_SIZE`), the first width I picked (3.8m) was sized against `CORRIDOR_WIDTH` (4m) without accounting for wall thickness. Walls are 0.3m thick, so a corridor's *clear* opening is actually 3.7m, and a 3.8m-wide board's edges land 0.05m inside the wall's physical geometry — a real, if small, clip. Caught by the new occlusion test (`src/world/occlusion.test.ts`), not by eye. Also confirmed, by reasoning through it, that this specific bug couldn't have been fixed by `resolveBannerOcclusions`'s push-back mechanism alone — pushing a banner further along its approach direction doesn't change its *sideways* extent, so a too-wide board stays blocked no matter how far back you push it. The real fix had to be the board width itself (3.4m, with real margin under 3.7m), not a position correction. `BANNER_BOARD_SIZE` lives in `textMetrics.ts`; the occlusion system (`src/world/occlusion.ts`) still runs as a general safety net for genuine line-of-sight obstructions (e.g. a wall corner at a turn), and the test suite now asserts zero occluded banners on every run.
+
+## Label-fix pass
+
+### (1) Spotlights miss their labels
+
+Root cause: `WallDisplay`'s gallery spotlight was aimed at the artwork's centre (local y=2) only — the museum-label plaque below it (title + subtitle, local y≈0.4–0.9 depending on the room, since a long title's own height shifts everything below it) had no dedicated light and relied on ambient spill alone. Confirmed with a data dump of every wall-mounted Text element's real world position vs. its room's spotlight target (table below) — in every room the gap between the artwork target (y=2.00) and the plaque centre (y≈0.44–0.76) is 1.2–1.6 units, far past any reasonable spotlight falloff. Same root cause, worse, for `SupportingPanel` (the Córdoba marble-capital and Mongol gerege walls — this is also why those two rooms specifically are where it reads as "spotlights hit blank wall": the single existing spotlight targets the image only, local y=1.9, while the caption plaque sits at y≈1.0–1.1, outside the effective light pool).
+
+Fix: extracted the shared position math into `src/world/vitrineLayout.ts` (`computeVitrineLayout`, `computeSupportingPanelLayout`) so the plaque/caption's rendered Y and a spotlight's target Y can never be two independently-typed numbers that drift apart — they're the same function call. `src/world/spotlights.ts` turns these into actual `{objectCenter, light params}` assignments; `Scene.tsx` renders one `<spotLight>` per assignment directly from its fields (`target-position={s.objectCenter}`), so there is no second hand-typed target to go stale. Every vitrine now has two lights (artwork, plaque); every supporting panel now has two lights (image, caption) instead of one.
+
+`src/world/spotlights.test.ts` is the permanent regression guard: asserts every assignment's target is within 0.3 units of the object centre it claims to light (trivially true by construction, but catches a future edit that bypasses the shared anchor), and separately asserts the artwork/plaque (or image/caption) pair actually targets two heights more than 0.5 units apart — which is the real bug this would have caught before it shipped.
+
+**Wall Text inventory, by room** (world position, computed from the real layout — see `spotlights.test.ts` for how to regenerate):
+
+| Room | Element | Content | World position (x, y, z) |
+|---|---|---|---|
+| Ur (ea-nasir-copper) | IMAGE PENDING placeholder | "IMAGE PENDING" | (0.00, 2.00, −43.65) |
+| Ur | vitrine title | "Letter from a Babylonian Copper Merchant" | (0.00, 0.76, −43.59) |
+| Ur | vitrine subtitle | "c. 1750 BCE · TEXTUAL" | (0.00, 0.56, −43.59) |
+| Scythian comb | vitrine title | "The Golden Comb with Battle Scene" | (−51.59, 0.76, −44.50) |
+| Scythian comb | vitrine subtitle | "c. 400 BCE · MATERIAL" | (−51.59, 0.56, −44.50) |
+| Córdoba | vitrine title | "Great Mosque of Córdoba, and Gate of Al Hakam II, Detail" | (−52.50, 0.70, −94.43) |
+| Córdoba | vitrine subtitle | "785–987 CE · VISUAL" | (−52.50, 0.44, −94.43) |
+| Córdoba | supporting-panel image | (marble capital) | (−45.61, 1.90, −89.54) |
+| Córdoba | supporting-panel caption | "Marble capital used in the Great Mosque of Córdoba, 9th century" | (−45.65, 1.05, −89.54) |
+| Mongol yam | vitrine title | "Supporting object: Safe Conduct Pass (Paiza)" | (−96.09, 0.76, −95.34) |
+| Mongol yam | vitrine subtitle | "1234 CE (yam founded under Ögedei); source c. 1298" | (−96.09, 0.52, −95.34) |
+| Mongol yam | supporting-panel image | (gerege) | (−88.50, 1.90, −85.45) |
+| Mongol yam | supporting-panel caption | "A Decree Plaque (Gerege) of Genghis Khan" | (−88.50, 1.10, −85.49) |
+
+(Banners, corridor arches, and connection panels are not spotlit — they're unlit `AutoSizedPanel`/`<Text>` elements with their own backing plate, out of scope for this fix.)

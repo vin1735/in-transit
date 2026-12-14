@@ -6,11 +6,13 @@ import { museumLayout } from './museum'
 import { useGameStore } from '../store/useGameStore'
 import { getEntryById } from '../content/loader'
 import { imageUrl } from '../lib/assetUrl'
-import { estimateLineBlock, BANNER_BOARD_SIZE, type TextLineSpec } from './textMetrics'
+import { BANNER_BOARD_SIZE, type TextLineSpec } from './textMetrics'
 import { AutoSizedPanel, SDF_GLYPH_SIZE } from './AutoSizedPanel'
 import { Corridor } from './Corridor'
 import { ExitRoom } from './ExitRoom'
 import { getCredit } from '../content/credits'
+import { computeVitrineLayout, computeSupportingPanelLayout } from './vitrineLayout'
+import { vitrineSpotlights, supportingPanelSpotlights } from './spotlights'
 
 const SOLOKHA_ENTRY_ID = 'scythian-comb'
 const ARROW_PULSE_WINDOW = 3000 // ms — matches the spec's "brighten for 3s after a panel closes"
@@ -107,51 +109,34 @@ function WallDisplay({ entryId, x, z, yaw }: { entryId: string; x: number; z: nu
           thickness={0.05}
         />
       </mesh>
-      {/* Gallery spotlight, angled down onto the case from the front. Intensities are
-          calibrated for three.js's physical (candela) light units, not the old
-          non-physical scale — small numbers here read as nearly dark. */}
-      <spotLight
-        position={[0, 4.6, 1.4]}
-        target-position={[0, 2, 0.1]}
-        angle={0.55}
-        penumbra={0.6}
-        intensity={isSolokha ? 420 : 260}
-        distance={8}
-        color="#f4d27a"
-        castShadow={isSolokha}
-      />
+      {/* Gallery spotlights — one per lit object (the artwork, the plaque),
+          each aimed at that object's own centre via the shared anchors in
+          vitrineLayout.ts, so a light can never silently drift from what
+          it's meant to light. Intensities are calibrated for three.js's
+          physical (candela) light units, not the old non-physical scale —
+          small numbers here read as nearly dark. */}
+      {entry &&
+        vitrineSpotlights(entry).map((s) => (
+          <spotLight
+            key={s.id}
+            position={s.lightPosition}
+            target-position={s.objectCenter}
+            angle={s.angle}
+            penumbra={s.penumbra}
+            intensity={s.intensity}
+            distance={s.distance}
+            color="#f4d27a"
+            castShadow={s.castShadow}
+          />
+        ))}
       {/* Museum-label plaque below the case. Backing plate and the subtitle's
           position both grow from the title's actual (possibly wrapped) block
           height, instead of fixed offsets — a long title that wraps to two
           lines no longer collides with the subtitle sitting below it. */}
       {entry &&
         (() => {
-          const plaquePadding = 0.08
-          const plaqueLineGap = 0.03
-          const titleSpec: TextLineSpec = {
-            text: entry.heroLabel ?? entry.title,
-            fontSize: 0.09,
-            maxWidth: 1.3,
-          }
-          const subtitleSpec: TextLineSpec = {
-            text: entry.heroLabel ? entry.dateLabel : `${entry.dateLabel} · ${entry.sourceType.toUpperCase()}`,
-            fontSize: 0.065,
-            maxWidth: 1.3,
-          }
-          const titleHeight = estimateLineBlock(titleSpec).height
-          const subtitleHeight = estimateLineBlock(subtitleSpec).height
-          // The glass pane in front of the case (below) sits right above this
-          // plaque — pin the title's top edge where a single-line title always
-          // sat, and let a wrapped (2+ line) title grow downward from there,
-          // instead of growing symmetrically and pushing the top edge up into
-          // the glass, which dims/occludes it.
-          const titleTopY = 0.8808 // = original single-line titleY (0.82) + half its line height (0.09 * 1.35 / 2)
-          const titleY = titleTopY - titleHeight / 2
-          const subtitleY = titleY - titleHeight / 2 - plaqueLineGap - subtitleHeight / 2
-          const boxTop = titleTopY + plaquePadding
-          const boxBottom = subtitleY - subtitleHeight / 2 - plaquePadding
-          const plaqueHeight = boxTop - boxBottom
-          const plaqueCenterY = (boxTop + boxBottom) / 2
+          const { titleY, subtitleY, plaqueCenterY, plaqueHeight, titleSpec, subtitleSpec } =
+            computeVitrineLayout(entry)
           return (
             <>
               <mesh position={[0, plaqueCenterY, 0.08]}>
@@ -199,12 +184,9 @@ function SupportingPanel({ entryId, x, z, yaw }: { entryId: string; x: number; z
   const entry = getEntryById(entryId)
   const image = entry?.supportingImage
   const credit = image ? getCredit(image.creditId) : undefined
-  const captionSpec: TextLineSpec | null = image
-    ? { text: `${credit?.title ?? image.alt}`, fontSize: 0.07, maxWidth: 1.1 }
-    : null
-  const captionHeight = captionSpec ? estimateLineBlock(captionSpec).height : 0
+  const layout = image ? computeSupportingPanelLayout(credit?.title ?? image.alt) : null
 
-  if (!image) return null
+  if (!entry || !image || !layout) return null
 
   return (
     <group position={[x, 0, z]} rotation={[0, yaw, 0]}>
@@ -213,36 +195,37 @@ function SupportingPanel({ entryId, x, z, yaw }: { entryId: string; x: number; z
         <meshStandardMaterial color="#120d08" roughness={0.8} />
       </mesh>
       <SupportingImage file={image.file} />
-      <spotLight
-        position={[0, 3.6, 0.8]}
-        target-position={[0, 1.9, 0.02]}
-        angle={0.5}
-        penumbra={0.6}
-        intensity={180}
-        distance={6}
-        color="#f4d27a"
-      />
-      {captionSpec && (
-        <>
-          <mesh position={[0, 1.9 - 0.65 - captionHeight / 2 - 0.06, 0.03]}>
-            <boxGeometry args={[1.1, captionHeight + 0.12, 0.02]} />
-            <meshStandardMaterial color="#1c1712" />
-          </mesh>
-          <Text
-            position={[0, 1.9 - 0.65 - captionHeight / 2 - 0.06, 0.05]}
-            fontSize={captionSpec.fontSize}
-            color="#c9b896"
-            anchorX="center"
-            anchorY="middle"
-            maxWidth={captionSpec.maxWidth}
-            textAlign="center"
-            material-toneMapped={false}
-            sdfGlyphSize={SDF_GLYPH_SIZE}
-          >
-            {captionSpec.text}
-          </Text>
-        </>
-      )}
+      {/* One spotlight per lit object (the image, the caption plaque) — same
+          shared-anchor rule as the hero vitrine above. */}
+      {supportingPanelSpotlights(entry)?.map((s) => (
+        <spotLight
+          key={s.id}
+          position={s.lightPosition}
+          target-position={s.objectCenter}
+          angle={s.angle}
+          penumbra={s.penumbra}
+          intensity={s.intensity}
+          distance={s.distance}
+          color="#f4d27a"
+        />
+      ))}
+      <mesh position={[0, layout.captionY, 0.03]}>
+        <boxGeometry args={[1.1, layout.captionHeight + 0.12, 0.02]} />
+        <meshStandardMaterial color="#1c1712" />
+      </mesh>
+      <Text
+        position={[0, layout.captionY, 0.05]}
+        fontSize={layout.captionSpec.fontSize}
+        color="#c9b896"
+        anchorX="center"
+        anchorY="middle"
+        maxWidth={layout.captionSpec.maxWidth}
+        textAlign="center"
+        material-toneMapped={false}
+        sdfGlyphSize={SDF_GLYPH_SIZE}
+      >
+        {layout.captionSpec.text}
+      </Text>
     </group>
   )
 }
