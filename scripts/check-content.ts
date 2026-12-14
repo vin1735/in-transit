@@ -8,6 +8,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url))
 const root = resolve(__dirname, '..')
 const entriesDir = resolve(root, 'content/entries')
 const creditsPath = resolve(root, 'content/credits.json')
+const imagesDir = resolve(root, 'public/images')
 
 const REQUIRED_UNITS = ['Unit 2', 'Unit 3', 'Unit 4']
 const PLACEHOLDER_PATTERN = /\[(QUOTE NEEDED|CITATION NEEDED|ENTRY TEXT NEEDED)[^\]]*\]|\[\.\.\.\]/g
@@ -83,12 +84,21 @@ function main() {
     if (!entry.data.sourceType) {
       failures.push(`${entry.file}: missing sourceType.`)
     }
-    for (const image of entry.data.images) {
+    // Every image this entry references — the hero/source-wall images AND
+    // the supporting wall panel, which used to be checked for a credits
+    // entry but not a real file on disk (a missing or renamed file would
+    // only surface as a texture silently failing to load in the deployed
+    // build, not here).
+    const allImages = [...entry.data.images, ...(entry.data.supportingImage ? [entry.data.supportingImage] : [])]
+    for (const image of allImages) {
       const credit = credits[image.creditId] as { licence?: string } | undefined
       if (!credit || !credit.licence) {
         failures.push(
           `${entry.file}: image "${image.file}" has no credits.json entry with a licence (creditId: ${image.creditId}).`,
         )
+      }
+      if (!existsSync(resolve(imagesDir, image.file))) {
+        failures.push(`${entry.file}: image "${image.file}" has no matching file in public/images/.`)
       }
     }
   }
