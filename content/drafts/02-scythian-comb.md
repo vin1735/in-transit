@@ -12,6 +12,6 @@ My theme sits exactly here. Technique travelled because the person holding it tr
 
 The significance lies in who ends up connected. A Greek artisan, a Scythian king, a Thracian shield design and Milesian colonists all meet in one object small enough to hold in your hand. The comb also complicates any neat story about cultures blending. The same Scythians who bought Greek craftsmanship executed a king for adopting Greek religion. They wanted the technology, not the identity. People choose what they take, and this comb is that choice, made visible in gold.
 
-Citation: Unknown Greek goldsmith. "The Golden Comb with Battle Scene." The Human Record: Sources of Global History, edited by Alfred J. Andrea and James H. Overfield, [edition]. [City]: [Publisher], [Year], pp. 106–107. Fill the brackets from the source PDF's front matter if it's there. If not, leave them and log them in TODO.md.
+Citation (superseded — see `content/entries/02-scythian-comb.md` for the live, final APA citation): Unknown Greek goldsmith. "The Golden Comb with Battle Scene." The Human Record: Sources of Global History, edited by Alfred J. Andrea and James H. Overfield, 8th ed. Cengage Learning, 2016, pp. 106–107.
 
 Object: gold, early 4th century BCE, Solokha kurgan (left bank of the Dnieper near Nikopol), State Hermitage Museum, St Petersburg.

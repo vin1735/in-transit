@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { getEntries } from '../content/loader'
 import { siteConfig } from '../site.config'
+import { renderItalics } from '../lib/richText'
 
 const SOURCE_TYPE_LABEL: Record<string, string> = {
   textual: 'Textual',
@@ -106,7 +107,7 @@ export function ReaderMode() {
               </div>
 
               <p className="mt-6 font-mono text-xs leading-relaxed text-[#a89a7e]">
-                {entry.sourceCitation} {entry.sourcePages}
+                {renderItalics(entry.sourceCitation)} {entry.sourcePages}
               </p>
 
               <Link

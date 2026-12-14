@@ -16,10 +16,10 @@ technology: >-
 sourceTitle: "Marco Polo, The Million: A Description of the World"
 sourceType: textual
 sourceCitation: >-
-  Polo, M. ([Year]). The million: A description of the world (A. J. Andrea,
+  Polo, M. (2016). The million: A description of the world (A. J. Andrea,
   Trans.). In A. J. Andrea & J. H. Overfield (Eds.), *The human record:
-  Sources of global history* ([edition] ed., pp. 399–404). [Publisher].
-  (Original work published ca. 1298)
+  Sources of global history: Vol. 1. To 1500* (8th ed., pp. 399–404).
+  Cengage Learning. (Original work published ca. 1298)
 sourcePages: ""
 heroLabel: "Supporting object: Safe Conduct Pass (Paiza)"
 images:
@@ -39,7 +39,7 @@ sourceQuote:
     one finds hostels that are called in their language Lamb, which in our
     language would be called horse-post-stations.
   page: "403–404"
-  inText: "(Polo, [Year], pp. 403–404)"
+  inText: "(Polo, 2016, pp. 403–404)"
 corridorIn:
   label: "From Córdoba, 987 CE → To the Mongol Empire, 1206–1368 CE"
   waypoints:
@@ -84,7 +84,7 @@ In 1206 a Mongol leader named Temujin was given the title Genghis Khan, meaning 
 
 My primary source is The Million by Marco Polo (ca. 1253–1324). Polo was a Venetian whose father and uncle were merchants. He reached the court of Khubilai Khan in 1274 or 1275 and spent close to twenty years travelling the empire, probably serving at times as one of its many foreign officials. He describes roads running out from Cambaluc, Khubilai's capital, to every province. Every twenty-five or thirty miles a traveller finds a "horse-post-station" with four hundred horses always ready, so messengers and ambassadors can leave tired horses and ride on fresh ones. Where there are no towns, the Khan sends people to live beside the stations, farm the land and serve them, and whole villages grow up. My textbook notes that merchants could stay at these stations too, first for free and later for a fee.
 
-The source is useful because Polo saw the system from the inside, but it carries heavy biases. The first is exaggeration. Polo says there are four hundred horses at each of ten thousand stations, but only two hundred thousand horses in total. The arithmetic does not work, and even his own contemporaries noticed his self-puffery. The book's Italian title, Il Milione, may mock its huge numbers. The second is how the text was made. Polo was captured in a war with Genoa in 1298 and told his story while in custody to Rustichello of Pisa, a writer of romances who gave it a literary polish. The original is lost, and the book passed through many scribes and languages. The third is loyalty. Polo served the Great Khan and writes that in this the Khan shows "greater excellence and superiority over any other emperor, king, or human on earth" (Polo, [Year], p. 404). That is the praise of an employee, not a neutral observer. He also never tells me what the villagers settled beside the stations thought of their new work. Still, another source backs him up. John of Plano Carpini, a Franciscan friar the pope sent to the Mongols in 1245, wrote that he got fresh horses three or four times a day, later five or seven. My textbook calls Polo's version a more advanced form of the same system.
+The source is useful because Polo saw the system from the inside, but it carries heavy biases. The first is exaggeration. Polo says there are four hundred horses at each of ten thousand stations, but only two hundred thousand horses in total. The arithmetic does not work, and even his own contemporaries noticed his self-puffery. The book's Italian title, Il Milione, may mock its huge numbers. The second is how the text was made. Polo was captured in a war with Genoa in 1298 and told his story while in custody to Rustichello of Pisa, a writer of romances who gave it a literary polish. The original is lost, and the book passed through many scribes and languages. The third is loyalty. Polo served the Great Khan and writes that in this the Khan shows "greater excellence and superiority over any other emperor, king, or human on earth." That is the praise of an employee, not a neutral observer. He also never tells me what the villagers settled beside the stations thought of their new work. Still, another source backs him up. John of Plano Carpini, a Franciscan friar the pope sent to the Mongols in 1245, wrote that he got fresh horses three or four times a day, later five or seven. My textbook calls Polo's version a more advanced form of the same system.
 
 My theme is clear here. The yam is a technology of movement: stations, horses, supplies and permission. Only people holding a metal or wooden pass, a paiza, could use the lodgings and horses. The paiza in the Met is inscribed in the 'Phags-pa script, an alphabet that a Tibetan monk designed for Khubilai Khan to unify the written languages of the Yuan Dynasty. Even the key to the system was an exchange. Lecture also describes Genghis Khan as having adopted the relay system, not invented it.
 

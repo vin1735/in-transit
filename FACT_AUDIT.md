@@ -47,9 +47,10 @@ Full entry text and source PDF supplied this pass (`handoff/sources/ea-nasir-sws
 | Comb made c. 400 BCE, likely Greek goldsmith living among Scythians, State Hermitage Museum, found by a Scythian king's skull, likely shows Scyles' death (artistic licence) | FACTS.md ¶4 | Kept. |
 | Armour/clothing details (Corinthian helmet, pelta, gorytos, etc.) | FACTS.md ¶4 | Kept. |
 | Scyles story: dressed/worshipped Greek inside the city of the Borysthenites (most likely Olbia), deposed, beheaded by Octamasades | FACTS.md ¶5 | Kept — body text now says "Borysthenites, most likely Olbia" instead of flatly "Olbia," matching FACTS.md's own hedge. |
-| ~~"Solokha"~~ (place field, plaque, waypoint name, body) | FACTS.md: **"Do not use: Solokha, the Bosporus"** | **Removed from every rendered location**: `place` → "A Scythian kurgan north of the Black Sea (modern Ukraine)"; plaque rewritten; waypoint renamed "Scythian kurgans"; body no longer names the find-site. (`content/drafts/02-scythian-comb.md` still has it — that file isn't loaded by the site, so it's not a live-site violation; left untouched as out of scope.) |
+| ~~"Solokha"~~ (place field, plaque, waypoint name, body) | FACTS.md: **"Do not use: Solokha, the Bosporus"** | **Removed from every rendered location**: `place` → "A Scythian kurgan north of the Black Sea (modern Ukraine)"; plaque rewritten; waypoint renamed "Scythian kurgans"; body no longer names the find-site. (`content/drafts/02-scythian-comb.md` still had it — not loaded by the site, so not a live-site violation, but fixed anyway during Task 4's repo-wide placeholder sweep since it was trivial.) |
 | ~~"the Bosporus"~~ (waypoint name) | Same rule | **Renamed** to "Black Sea coast" — same coordinates (a real point on the sea route), just not the specific forbidden name. |
-| Herodotus quote + in-text citation | FACTS.md citations section | Kept, added `(Andrea & Overfield, [Year], p. 107)` next to the quote. |
+| Herodotus quote + in-text citation | FACTS.md citations section | Kept, added `(Andrea & Overfield, 2016, p. 107)` next to the quote (final citation, Task 4 of the final pass). |
+| `sourceCitation` | FACTS.md citations section | **Finalized** (Task 4): brackets (`[Year]`, `[edition]`, `[Publisher]`) replaced with the real values (2016, 8th ed., Cengage Learning), and the anthology's full title corrected to include "*: Vol. 1. To 1500*", matching FACTS.md exactly. |
 
 ## Room 3 — Great Mosque of Córdoba (`great-mosque-cordoba`)
 
@@ -69,6 +70,7 @@ Full entry text supplied this pass; this room had the most to check.
 | ~~"North Africa (Kairouan)"~~ (waypoint) | Same rule | **Removed** from the waypoint list — route is now Damascus → Córdoba, a single line, as your handoff doc specifies. |
 | "Reused Roman and Visigothic columns and capitals" (old `technology` field, old `changedOnArrival` bullet 1) | **Not in FACTS.md.** FACTS.md confirms only the one marble capital's existence and current location — not that it (or anything else) is of *Roman or Visigothic origin*. This was my own unsupported addition from the first pass, not something your handoff doc told me to fix — I caught it doing this audit. | **Softened.** `technology` and `changedOnArrival` now only say a 9th-century marble capital was reused and is now in Madrid — no origin claim. |
 | sourceQuote ("As you examine them, think about how the mosque's creators used geometry...") | This is the textbook editor's framing question, not the primary source | **Removed entirely**, per your instruction — no blockquote renders for this entry now (required a schema change, `sourceQuote` is now optional; see `CLAUDE.md`). |
+| `sourceCitation` | FACTS.md citations section | **Finalized** (Task 4): brackets (`[Year]`, `[Editor(s)]`, `[edition]`, `[Publisher]`) replaced with the real values — 2017, the six named editors, 3rd ed., Bedford/St. Martin's — matching FACTS.md exactly. |
 
 ## Room 4 — Marco Polo / the yam (`mongol-yam`)
 
@@ -81,7 +83,7 @@ Full entry text supplied this pass.
 | "Largest land empire in history" (textbook's own phrase) | FACTS.md ¶3 | Kept, attributed to the textbook. |
 | Yam/Lamb terminology, 25–30 miles/day, merchant lodging, Ögedei/1234, network ran Pacific–Anatolia, faulty arithmetic | FACTS.md ¶4 | Kept. |
 | Polo bio: father/uncle merchants (not Polo himself called a merchant), reached Khubilai 1274/75, ~20 years, foreign official, captured by Genoa 1298, dictated to Rustichello, original lost, "self-puffery," *Il Milione* | FACTS.md ¶5 | Kept — body already uses the corrected framing ("father and uncle were merchants," "in custody" not "prison"). |
-| Horse-post-station quote, 400 horses/25–30mi, 200,000 horses/10,000 villas, "greater excellence..." quote | FACTS.md ¶6 | Kept, added in-text citations: `(Polo, [Year], pp. 403–404)` on the quote block, `(Polo, [Year], p. 404)` inline after the "greater excellence" quote in the body. |
+| Horse-post-station quote, 400 horses/25–30mi, 200,000 horses/10,000 villas, "greater excellence..." quote | FACTS.md ¶6 | Kept, final in-text citation `(Polo, 2016, pp. 403–404)` on the quote block (Task 4 of the final pass). The inline `(Polo, [Year], p. 404)` after the "greater excellence" quote in the body is gone — `handoff/content/entries/04-polo.body.md` doesn't carry it, so the body now matches that file verbatim. |
 | ~~Doubled quote mark at the end of the sourceQuote~~ | — | **Fixed**: dropped the redundant inner quote marks around "horse-post-stations," since the blockquote already wraps the whole passage in quotes. |
 | Carpini: Franciscan friar, sent 1245, returned 1247, "fresh horses quite frequently throughout the day" | FACTS.md ¶7 | Kept (body paraphrases "three or four times a day, later five or seven," matching FACTS.md's own phrasing of the body-text quote, not the footnote's "five or seven times daily" variant). |
 | Paiza: only authorized pass-holders could use stations; Met's paiza, 'Phags-pa script, designed by Drogön Chögyal Phagpa for Khubilai | FACTS.md ¶8 | Kept. |
@@ -89,6 +91,7 @@ Full entry text supplied this pass.
 | ~~"Karakorum"~~ (waypoint, caption) | FACTS.md: **"Do not use: 'Karakorum' as a waypoint"** | **Removed.** Waypoints are now Anatolia → Baghdad → Samarqand → Cambaluc (Khanbalik, today Beijing), all FACTS.md-confirmed places. |
 | Corridor arch date range "1234–c. 1298 CE" → ~~now "1206–1368 CE"~~ | Your handoff doc's corridor text gives this exact range | **Changed** to match your `corridors-and-exit.md` verbatim. |
 | Spellings: Khubilai, 'Phags-pa, Ögedei | FACTS.md's required spelling list | Checked — "Khubilai" used throughout (not "Kublai"), "'Phags-pa" and "Ögedei" match. "Abd ar-Rahman" and "Cambaluc (Khanbalik)" also checked in Room 3/corridor text. |
+| `sourceCitation` | FACTS.md citations section | **Finalized** (Task 4): brackets (`[Year]`, `[edition]`, `[Publisher]`) replaced with the real values (2016, 8th ed., Cengage Learning), and the anthology's full title corrected to include "*: Vol. 1. To 1500*", matching FACTS.md exactly. |
 
 ## Corridors (all four, applied from `handoff/content/corridors-and-exit.md`)
 
@@ -105,6 +108,10 @@ No `README.md` exists yet in this repo (noted in `CLAUDE.md` as Phase 6 scope) �
 ## Exit room
 
 Synthesis wall's first-stop sentence — ~~"Copper reached Ur across the Gulf, and a customer held the seller to account in writing."~~ — **changed** to "In Babylon, a copper merchant held his supplier to account in writing and claimed the right to reject bad ingots," matching `corridors-and-exit.md` and Entry 1's corrected `place`. Rest of the synthesis paragraph unchanged (already matched verbatim).
+
+**Bibliography wall (Task 4 of the final pass):** all five citations (four entries + the Carpini supporting source) now read the final strings from `handoff/FACTS.md`'s citations section, verbatim, italics kept as `*...*` in the source data. Alphabetized ignoring a leading article: golden comb → Great Mosque → John of Plano Carpini → Letter from a Babylonian copper merchant → Polo. `"[Artifact]"`/`"[Photographs]"` kept, per FACTS.md's own instruction — those are APA format descriptions, not placeholders.
+
+**Disclosed scope trim:** FACTS.md also asks for hanging indents on the bibliography wall. troika/drei's 3D `<Text>` has no native support for per-continuation-line indentation on word-wrapped (soft-wrapped) text — only `textIndent`, which applies to the first line after a *hard* newline, the opposite of what a hanging indent needs. A correct implementation would mean hand-rolling word-wrap and left-aligned multi-run text positioning for this one wall, diverging from every other wall's shared, centered `AutoSizedPanel` convention. Given the size of that lift against a same-day deadline, and that hanging indents are a print/DOM typographic convention with limited payoff on a 3D gallery wall, I left the bibliography wall centered without indents (alphabetization and the citation text itself are both done). Flagging here rather than silently dropping it, same as this project's other disclosed scope trims (see `FIXLOG.md`).
 
 ## Dead/unrendered field cleaned anyway
 

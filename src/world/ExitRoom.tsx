@@ -3,6 +3,7 @@ import type { ExitRoomPanel } from './layout'
 import { AutoSizedPanel, SDF_GLYPH_SIZE } from './AutoSizedPanel'
 import type { TextLineSpec } from './textMetrics'
 import { SYNTHESIS_TEXT, BIBLIOGRAPHY, CREDITS_LIST } from './exitRoomContent'
+import { stripItalicMarkers } from '../lib/richText'
 
 function wrapParagraph(text: string, fontSize: number, maxWidth: number): TextLineSpec[] {
   return text.split('\n\n').map((para) => ({ text: para, fontSize, maxWidth }))
@@ -74,7 +75,11 @@ export function ExitRoom({ panels }: { panels: ExitRoomPanel[] }) {
               z={p.z}
               yaw={p.yaw}
               heading="Bibliography"
-              lines={BIBLIOGRAPHY.map((text) => ({ text, fontSize: 0.075, maxWidth: 3.6 }))}
+              lines={BIBLIOGRAPHY.map((text) => ({
+                text: stripItalicMarkers(text),
+                fontSize: 0.075,
+                maxWidth: 3.6,
+              }))}
             />
           )
         }

@@ -34,7 +34,7 @@ export const sourceQuoteSchema = z.object({
   text: z.string(),
   page: z.string(),
   // The APA in-text citation for this specific quote (e.g. "(Andrea & Overfield,
-  // [Year], p. 107)"), shown alongside it — distinct from the full bibliography
+  // 2016, p. 107)"), shown alongside it — distinct from the full bibliography
   // citation in sourceCitation/sourcePages. Optional: not every quote has one yet.
   inText: z.string().optional(),
 })

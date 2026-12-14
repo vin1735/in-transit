@@ -4,14 +4,14 @@ Things the user owes before Phase 4 (real content pass) can complete. Nothing he
 
 ## Blocking content gaps
 
-- [ ] **Entry 1 primary source.** The Ea-nāṣir / Nanni copper-complaint tablet PDF is not in `/sources`. Need the actual PDF (with page/line numbers) before writing real quotes or a citation. Until supplied, `content/entries/01-ea-nasir.md` uses `[QUOTE NEEDED: Nanni's complaint to Ea-nasir, specific lines]` placeholders.
+- [x] ~~Entry 1 primary source~~ — supplied (`handoff/sources/ea-nasir-sws-2-4.pdf`) and live; full text, citation and pull-quote all final.
 - [x] ~~Entry 3 full draft~~ — supplied and live (`handoff/` final pass).
 - [x] ~~Entry 4 full draft~~ — supplied and live (`handoff/` final pass).
 - [x] ~~Córdoba's Byzantine-glass claim~~ — resolved in `handoff/FACTS.md`: not in class materials, cut entirely (see `FACT_AUDIT.md`), not merely re-flagged.
 
 ## Non-blocking but needed before final submission
 
-- [ ] **Anthology front-matter** for *The Human Record* (edition, city, publisher, year) — not present in any PDF on hand (both PDFs are excerpt scans, no title/copyright page). Citation brackets for Entries 2 and 4 are left as `[edition]. [City]: [Publisher], [Year]` until supplied.
+- [x] ~~Anthology front-matter~~ for *The Human Record* — resolved in `handoff/FACTS.md` (8th ed., Andrea & Overfield, Cengage Learning, 2016); all citation brackets replaced site-wide.
 - [ ] **Met paiza accession number** ("1993.256") does not appear in the Lecture 1.12 slide that otherwise confirms the object (slide 25/31) — verify directly against the Met's online collection record before using it in a citation. This is supporting context only, not the Entry 4 primary source, so it's low priority.
 - [ ] **Instructor feedback** on the Brainstorm and Entry Rough Draft submissions — the rubric's "Quality of Final Product" criterion (20/200) explicitly grades whether this was incorporated. If feedback exists, it should inform entry text before Phase 4 locks content.
 - [ ] **One-page process reflection** (20/200 pts) — a separate written deliverable, out of scope for this site. Flagging so it isn't missed before the Dec 14, 2026 deadline.
@@ -19,12 +19,12 @@ Things the user owes before Phase 4 (real content pass) can complete. Nothing he
 
 ## Images / credits
 
-- [x] ~~No images sourced~~ — 7 course-slide/textbook images now in `public/images/`, credited in `content/credits.json` and `public/images/CREDITS.md`, for entries 2-4. Entry 1 still has none (no source yet).
+- [x] ~~No images sourced~~ — 6 course-slide/textbook images in `public/images/`, credited in `content/credits.json` and `public/images/CREDITS.md`, covering all four entries (the Córdoba marble-capital and Mongol gerege images were later removed — see `FACT_AUDIT.md`).
 - [x] ~~`content/credits.json` not yet created~~ — done.
 
 ## Logged placeholders currently in entry files
 
-(Populated as placeholders are added during Phase 1 — see `[QUOTE NEEDED]`, `[CITATION NEEDED]`, and `[ENTRY TEXT NEEDED]` markers directly in `content/entries/*.md`.)
+None remain — all four entries are `status: final` with no bracketed quote/citation/entry-text markers.
 
 ## Known engineering issue (Phase 2)
 

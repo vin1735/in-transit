@@ -3,6 +3,7 @@ import { useGameStore } from '../store/useGameStore'
 import { getEntryById, getAdjacentEntries } from '../content/loader'
 import { imageUrl } from '../lib/assetUrl'
 import { getCredit } from '../content/credits'
+import { renderItalics } from '../lib/richText'
 
 const SOURCE_TYPE_LABEL: Record<string, string> = {
   textual: 'Textual',
@@ -120,7 +121,7 @@ export function ExhibitPanel() {
 
         {entry.images.length === 0 ? (
           <div className="mb-8 flex h-48 items-center justify-center rounded border border-dashed border-[#4a4030] text-sm text-[#a89a7e]">
-            Image pending — see TODO.md
+            No image yet — see TODO.md
           </div>
         ) : (
           <div className="mb-8 space-y-4">
@@ -167,7 +168,7 @@ export function ExhibitPanel() {
           data-testid="citation"
           className="mt-10 border-t border-[#2b241c] pt-6 font-mono text-xs leading-relaxed text-[#a89a7e]"
         >
-          {entry.sourceCitation} {entry.sourcePages}
+          {renderItalics(entry.sourceCitation)} {entry.sourcePages}
         </p>
 
         <div className="mt-8 flex items-center justify-between font-mono text-sm">

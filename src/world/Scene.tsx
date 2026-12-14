@@ -93,7 +93,7 @@ function WallDisplay({ entryId, x, z, yaw }: { entryId: string; x: number; z: nu
             material-toneMapped={false}
             sdfGlyphSize={SDF_GLYPH_SIZE}
           >
-            IMAGE PENDING
+            NO IMAGE YET
           </Text>
         </>
       )}

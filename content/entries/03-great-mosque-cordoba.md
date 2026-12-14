@@ -19,8 +19,10 @@ sourceTitle: "Great Mosque of Córdoba, Spain, and Gate of Al Hakam II, Detail (
 sourceType: visual
 sourceCitation: >-
   Great Mosque of Córdoba, Spain, and Gate of Al Hakam II, detail
-  [Photographs]. ([Year]). In [Editor(s)] (Ed.), *Sources of world societies*
-  ([edition] ed., pp. 113–114). [Publisher]. (Original work built 785–987 CE)
+  [Photographs]. (2017). In M. E. Wiesner-Hanks, P. B. Ebrey, R. B. Beck, J.
+  Davila, C. H. Crowston, & J. P. McKay (Eds.), *Sources of world societies:
+  Vol. 1. To 1600* (3rd ed., pp. 113–114). Bedford/St. Martin's. (Original
+  work built 785–987 CE)
 sourcePages: ""
 images:
   - file: cordoba-arches.jpg

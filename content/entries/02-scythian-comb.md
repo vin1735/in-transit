@@ -14,9 +14,10 @@ technology: Greek goldsmithing, carried by a craftsman working for Scythian elit
 sourceTitle: "The Golden Comb with Battle Scene"
 sourceType: material
 sourceCitation: >-
-  The golden comb with battle scene [Artifact]. ([Year]). In A. J. Andrea & J.
-  H. Overfield (Eds.), *The human record: Sources of global history* ([edition]
-  ed., pp. 102–107). [Publisher]. (Original work created ca. 400 BCE)
+  The golden comb with battle scene [Artifact]. (2016). In A. J. Andrea & J.
+  H. Overfield (Eds.), *The human record: Sources of global history: Vol. 1.
+  To 1500* (8th ed., pp. 102–107). Cengage Learning. (Original work created
+  ca. 400 BCE)
 sourcePages: ""
 images:
   - file: scythian-comb.png
@@ -35,7 +36,7 @@ sourceQuote:
     The Scythians guard their way of life in such a manner and lay such
     penalties on those who add foreign customs to their own.
   page: "107"
-  inText: "(Andrea & Overfield, [Year], p. 107)"
+  inText: "(Andrea & Overfield, 2016, p. 107)"
 corridorIn:
   label: "From Babylon, c. 1750 BCE → To the Black Sea steppe, c. 400 BCE"
   waypoints:

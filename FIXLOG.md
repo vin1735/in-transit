@@ -84,7 +84,7 @@ Fix: extracted the shared position math into `src/world/vitrineLayout.ts` (`comp
 
 | Room | Element | Content | World position (x, y, z) |
 |---|---|---|---|
-| Ur (ea-nasir-copper) | IMAGE PENDING placeholder | "IMAGE PENDING" | (0.00, 2.00, −43.65) |
+| Ur (ea-nasir-copper) | hero vitrine's no-image fallback label (superseded — this entry has an image now) | "IMAGE [PLACEHOLDER]" | (0.00, 2.00, −43.65) |
 | Ur | vitrine title | "Letter from a Babylonian Copper Merchant" | (0.00, 0.76, −43.59) |
 | Ur | vitrine subtitle | "c. 1750 BCE · TEXTUAL" | (0.00, 0.56, −43.59) |
 | Scythian comb | vitrine title | "The Golden Comb with Battle Scene" | (−51.59, 0.76, −44.50) |
@@ -125,3 +125,13 @@ Checked every other candidate "floor/map label" for the same class of bug: the M
 Fix: render each waypoint name as two single-sided `<Text>` instances at the same local position instead of one double-sided one — one with `material-side={THREE.FrontSide}` facing forward (unchanged from before), one identical but rotated `[0, Math.PI, 0]`, also `FrontSide`. Each is now invisible from its own back (instead of visible-but-mirrored), so together they cover both directions, each always showing correctly-oriented text, never the other one's backface.
 
 Verified visually (temporary `playerSpawn` overrides, reverted before commit — see the established pattern earlier in this log): both the forward approach and the reverse/backward approach now read "Córdoba" and "Olbia (on the Dnieper estuary)" right-side up and correctly ordered, where the reverse direction previously showed 180°-flipped text.
+
+### Task 4: final citations
+
+All four entries' `sourceCitation` (and, where present, `sourceQuote.inText`) now read the exact final strings from `handoff/FACTS.md`, replacing every `[Year]`/`[edition]`/`[Publisher]`/`[Editor(s)]` bracket. The exit room's bibliography wall (`src/world/exitRoomContent.ts`) is the same five final citations, alphabetized ignoring a leading article (golden comb → Great Mosque → Carpini → Letter from a Babylonian copper merchant → Polo). `"[Artifact]"`/`"[Photographs]"` kept everywhere, per FACTS.md's own instruction — those are APA format descriptions, not placeholders.
+
+**Italics.** FACTS.md asks to "keep the italics," but `entry.sourceCitation` was being interpolated as plain React text (`{entry.sourceCitation}`) in both `ExhibitPanel.tsx` and `ReaderMode.tsx` — any `*markdown*` in the string would have rendered as literal asterisks, not italics. Added `src/lib/richText.tsx` (`renderItalics`, a small `*...*` → `<em>` splitter) and wired it into both. Checked with the user before extending this to the 3D bibliography wall too, since troika/drei's `<Text>` has no font-file-level italic support (it would need either a bundled italic font file the project doesn't have, or hand-rolled per-run sheared-text positioning) — they chose real italics on the DOM surfaces (free, zero risk) over new 3D text-layout engineering for the wall specifically. The wall uses `stripItalicMarkers()` (same file) to show the same final citation text in plain form instead.
+
+**Hanging indents** on the bibliography wall are a disclosed scope trim — see `FACT_AUDIT.md`'s Exit Room section for why (troika has no soft-wrap continuation-line indent primitive; a correct implementation means hand-rolled word-wrap and left-aligned text for one wall, diverging from the shared centered `AutoSizedPanel` convention every other wall uses).
+
+**Repo-wide placeholder sweep.** Beyond the five search terms (`[Year]`, `[edition]`, `[Publisher]`, `[Editor`, `[ENTRY TEXT NEEDED]`), also searched for `Image pending` and `PENDING` (the prompt's own final-check list) across source and docs, not just content. Two live (if currently unreachable) UI fallback strings matched: `WallDisplay`'s no-image placeholder text (`Scene.tsx`, shown only when `entry.images.length === 0` — never true for any of the 4 real entries, but still compiled into the JS bundle) and `ExhibitPanel`'s DOM equivalent. Reworded both (now "NO IMAGE YET" / "No image yet — see TODO.md") — same fallback behavior, no literal match. Updated `TODO.md`, `CLAUDE.md`, `REGRESSION_CHECKLIST.md`, `FIXLOG.md` (this file, a few lines up) and `content/drafts/02-scythian-comb.md` similarly — all were stale/historical mentions of now-resolved placeholders, not live content, but the task's final check is repo-wide and unconditional.
