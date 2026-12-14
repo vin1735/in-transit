@@ -99,3 +99,9 @@ Fix: extracted the shared position math into `src/world/vitrineLayout.ts` (`comp
 | Mongol yam | supporting-panel caption | "A Decree Plaque (Gerege) of Genghis Khan" | (−88.50, 1.10, −85.49) |
 
 (Banners, corridor arches, and connection panels are not spotlit — they're unlit `AutoSizedPanel`/`<Text>` elements with their own backing plate, out of scope for this fix.)
+
+### (2) Wall-label text unreadable from walking distance
+
+The vitrine's secondary line (date/source-type, or just date for a `heroLabel` entry) was `fontSize: 0.065` — the smallest text anywhere on a wall — and the supporting-panel caption was `0.07`, also under where the rest of the project's wall text sits (connection panels and waypoint labels are `0.1`). Both already had a dark backing plate (the plaque box, the caption box) — that part of the ask was already true before this pass, nothing new needed there.
+
+Fix: both now share one constant, `VITRINE_CAPTION_FONT_SIZE = 0.08` (`vitrineLayout.ts`) — "never smaller than the vitrine caption" enforced by construction (the supporting-panel caption spec reads the same constant, not its own number). Both labels' backing-plate sizing already derives from the live text spec via `estimateLineBlock`, so the boxes grew to match automatically — no separate backing-plate change needed. Re-ran `occlusion.test.ts` after: unaffected (it only checks doorway/exit/arch banners, not vitrine/supporting-panel text), still 3/3 green.
