@@ -1,0 +1,46 @@
+{
+  "scythian-comb-hermitage": {
+    "title": "Scythian golden comb with battle scene, ca. 400 BCE",
+    "holder": "State Hermitage Museum, St Petersburg",
+    "via": "HIST 217 Lecture 1.8 slides (Prof. S.A. Knutson)",
+    "licence": "Used for non-commercial educational purposes (HIST 217 course project)."
+  },
+  "cordoba-textbook-interior": {
+    "title": "Great Mosque of Córdoba, interior",
+    "holder": "Photo: Ken Welsh/Bridgeman Images",
+    "via": "Sources of World Societies, source 9-2, p. 113",
+    "label": "Primary source (visual)",
+    "licence": "Textbook reproduction used for non-commercial educational purposes (HIST 217 course project)."
+  },
+  "cordoba-textbook-gate": {
+    "title": "Gate of Al Hakam II, detail (987)",
+    "holder": "Photo: Print Collector/Getty Images",
+    "via": "Sources of World Societies, source 9-2, p. 114",
+    "label": "Primary source (visual)",
+    "licence": "Textbook reproduction used for non-commercial educational purposes (HIST 217 course project)."
+  },
+  "cordoba-arches-knutson": {
+    "title": "Interior arcades, Great Mosque of Córdoba",
+    "holder": "Photo by S.A. Knutson (2018)",
+    "via": "HIST 217 Lecture 1.11 slides",
+    "licence": "Used for non-commercial educational purposes (HIST 217 course project)."
+  },
+  "cordoba-marble-capital-knutson": {
+    "title": "Marble capital used in the Great Mosque of Córdoba, 9th century",
+    "holder": "Archaeological Museum, Madrid. Photo by S.A. Knutson (2018)",
+    "via": "HIST 217 Lecture 1.11 slides",
+    "licence": "Used for non-commercial educational purposes (HIST 217 course project)."
+  },
+  "paiza-met": {
+    "title": "Safe Conduct Pass (Paiza), late 13th century, Yuan-Dynasty China",
+    "holder": "The Metropolitan Museum of Art, New York",
+    "via": "HIST 217 Lecture 1.12 slides",
+    "licence": "Used for non-commercial educational purposes (HIST 217 course project)."
+  },
+  "gerege-inner-mongolia": {
+    "title": "A Decree Plaque (Gerege) of Genghis Khan",
+    "holder": "Inner Mongolia Museum, Hohhot, China",
+    "via": "HIST 217 Lecture 1.9 slides",
+    "licence": "Used for non-commercial educational purposes (HIST 217 course project)."
+  }
+}

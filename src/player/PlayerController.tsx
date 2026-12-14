@@ -5,6 +5,7 @@ import { resolveCollisions } from './collision'
 import { museumLayout } from '../world/museum'
 import { useGameStore } from '../store/useGameStore'
 import type { CorridorPanel } from '../world/layout'
+import { END_OF_EXHIBITION_TEXT } from '../world/exitRoomContent'
 
 const PANEL_TITLES: Record<CorridorPanel['key'], string> = {
   whereHeaded: "Where we're headed",
@@ -14,11 +15,22 @@ const PANEL_TITLES: Record<CorridorPanel['key'], string> = {
 
 const CORRIDOR_PANEL_INTERACT_RADIUS = 2.2
 
-const readableCorridorPanels = museumLayout.corridorContents.flatMap((c) =>
-  c.panels
-    .filter((p) => p.text)
-    .map((p) => ({ x: p.x, z: p.z, title: PANEL_TITLES[p.key], text: p.text })),
-)
+const readableCorridorPanels = [
+  ...museumLayout.corridorContents.flatMap((c) =>
+    c.panels
+      .filter((p) => p.text)
+      .map((p) => ({ x: p.x, z: p.z, title: PANEL_TITLES[p.key], text: p.text, isEndOfExhibition: false })),
+  ),
+  ...museumLayout.exitRoomPanels
+    .filter((p) => p.key === 'endOfExhibition')
+    .map((p) => ({
+      x: p.x,
+      z: p.z,
+      title: 'End of the exhibition',
+      text: END_OF_EXHIBITION_TEXT,
+      isEndOfExhibition: true,
+    })),
+]
 
 const EYE_HEIGHT = 1.6
 const WALK_SPEED = 2.8
@@ -355,12 +367,12 @@ export function PlayerController() {
       }
       setNearbyExhibitId(nearest)
 
-      let nearestPanel: { title: string; text: string } | null = null
+      let nearestPanel: { title: string; text: string; isEndOfExhibition?: boolean } | null = null
       let nearestPanelDist = Infinity
       for (const panel of readableCorridorPanels) {
         const d = Math.hypot(position.current.x - panel.x, position.current.z - panel.z)
         if (d <= CORRIDOR_PANEL_INTERACT_RADIUS && d < nearestPanelDist) {
-          nearestPanel = { title: panel.title, text: panel.text }
+          nearestPanel = { title: panel.title, text: panel.text, isEndOfExhibition: panel.isEndOfExhibition }
           nearestPanelDist = d
         }
       }

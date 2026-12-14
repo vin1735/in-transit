@@ -34,3 +34,14 @@ Every piece of derived copy I've written (plaques, "what changed on arrival" bul
 **Not in this list, and not `generated: true`:** the new `corridorIn.arch`, `whereHeaded`, `whatConnects`, and `whyGlobal` text on all four entries, added in the corridor-fix pass. That's your own verbatim text from the fix-pass brief, not derived copy — nothing to review here, it's already yours.
 
 **Action needed from you:** approve/edit the non-placeholder items above (Entry 2's three pieces, Entry 3's column-reuse bullet and corridor captions, Entry 4's two bullets and corridor captions), and resolve the Entry 3 Byzantine-glass citation question before Phase 4.
+
+## Final pass (handoff from `handoff/PROMPT.md`) — supersedes some of the above
+
+Your `FACTS.md` resolved the open Byzantine-glass question: it's not in class materials, so it's cut, not sourced. That closes the "Action needed" item above for Entry 3.
+
+- **Entry 1 — `corridorIn.whatConnects`**: text unchanged, but per your handoff brief this stays flagged **unverified** until the Ea-nāṣir source PDF arrives — same status as the rest of this entry.
+- **Entry 2 — `plaque`**: edited only to drop "Solokha" (not in class materials); otherwise the same claims you already reviewed above.
+- **Entry 3 — `plaque`, `changedOnArrival`, and `technology`**: rewritten now that real entry text exists. Dropped the Byzantine-glass bullet entirely (per your ruling above) and also dropped "Roman and Visigothic" as the reused capital's origin — `FACTS.md` confirms the capital itself (9th century, now in Madrid) but not where it came from, so I didn't assert it. Please check the two replacement `changedOnArrival` bullets (marble capital; Baghdad/Euclid translation) read right.
+- **Entry 4 — `plaque`**: same claims as your original approval request above, just the `[GENERATED PLACEHOLDER]` bracket dropped now that the entry is real and `status: final`.
+
+All four entries' `corridorIn.arch/whereHeaded/whatConnects/whyGlobal` text was replaced with your `handoff/content/corridors-and-exit.md` text verbatim — not reviewed here, it's already yours, per the same rule as the first fix-pass.

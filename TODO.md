@@ -5,9 +5,9 @@ Things the user owes before Phase 4 (real content pass) can complete. Nothing he
 ## Blocking content gaps
 
 - [ ] **Entry 1 primary source.** The Ea-nāṣir / Nanni copper-complaint tablet PDF is not in `/sources`. Need the actual PDF (with page/line numbers) before writing real quotes or a citation. Until supplied, `content/entries/01-ea-nasir.md` uses `[QUOTE NEEDED: Nanni's complaint to Ea-nasir, specific lines]` placeholders.
-- [ ] **Entry 3 full draft (Córdoba, 500+ words).** Not yet written by user. `content/entries/03-great-mosque-cordoba.md` is a placeholder with `status: draft` and a `[ENTRY TEXT NEEDED]` marker.
-- [ ] **Entry 4 full draft (Mongol yam, 500+ words).** Not yet written by user. `content/entries/04-mongol-yam.md` is a placeholder with `status: draft` and a `[ENTRY TEXT NEEDED]` marker.
-- [ ] **Córdoba's Byzantine-glass / Ibn Idhari (c.1312) / 2021 Gómez-Morón et al. study claim** does not appear in any course reading currently in `/sources`. Need to know: is this from a lecture, the Conrad "What is Global History" reading, or should it be cited directly to the 2021 journal article as outside supporting context (not a graded primary source)? Until resolved, this claim is marked `[CITATION NEEDED]` wherever it appears in derived copy.
+- [x] ~~Entry 3 full draft~~ — supplied and live (`handoff/` final pass).
+- [x] ~~Entry 4 full draft~~ — supplied and live (`handoff/` final pass).
+- [x] ~~Córdoba's Byzantine-glass claim~~ — resolved in `handoff/FACTS.md`: not in class materials, cut entirely (see `FACT_AUDIT.md`), not merely re-flagged.
 
 ## Non-blocking but needed before final submission
 
@@ -19,8 +19,8 @@ Things the user owes before Phase 4 (real content pass) can complete. Nothing he
 
 ## Images / credits
 
-- [ ] No images have been sourced or placed in `/public/images` yet. Phase 4 needs: Entry 1 artifact photo (likely British Museum, Ea-nāṣir tablet BM 131236, CC BY-NC-SA 4.0), Entry 2 comb photo (Wikimedia Commons, check `File:Scythian_comb.jpg` licence), Entry 3 two photos (Wikimedia Commons, matching the textbook's interior-arcade and gate-of-Al-Hakam-II views), Entry 4 Met paiza (Met Open Access, public domain/CC0, accession number pending verification above).
-- [ ] `content/credits.json` not yet created — must be populated per image before `check:content` will pass (it fails if any image lacks a credits entry with a licence).
+- [x] ~~No images sourced~~ — 7 course-slide/textbook images now in `public/images/`, credited in `content/credits.json` and `public/images/CREDITS.md`, for entries 2-4. Entry 1 still has none (no source yet).
+- [x] ~~`content/credits.json` not yet created~~ — done.
 
 ## Logged placeholders currently in entry files
 

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { useGameStore } from '../store/useGameStore'
 import { getEntryById, getAdjacentEntries } from '../content/loader'
 import { imageUrl } from '../lib/assetUrl'
+import { getCredit } from '../content/credits'
 
 const SOURCE_TYPE_LABEL: Record<string, string> = {
   textual: 'Textual',
@@ -10,7 +11,17 @@ const SOURCE_TYPE_LABEL: Record<string, string> = {
   oral: 'Oral',
 }
 
-function CorridorPanelOverlay({ title, text, onClose }: { title: string; text: string; onClose: () => void }) {
+function CorridorPanelOverlay({
+  title,
+  text,
+  isEndOfExhibition,
+  onClose,
+}: {
+  title: string
+  text: string
+  isEndOfExhibition?: boolean
+  onClose: () => void
+}) {
   return (
     <div
       className="fixed inset-0 z-50 overflow-y-auto bg-black/90 backdrop-blur-sm"
@@ -25,11 +36,33 @@ function CorridorPanelOverlay({ title, text, onClose }: { title: string; text: s
         >
           Esc · Close
         </button>
-        <p className="mb-2 font-mono text-xs uppercase tracking-wide text-[#c9a227]">The connection</p>
+        <p className="mb-2 font-mono text-xs uppercase tracking-wide text-[#c9a227]">
+          {isEndOfExhibition ? 'In Transit' : 'The connection'}
+        </p>
         <h1 className="mb-6 font-[var(--font-display)] text-3xl leading-tight">{title}</h1>
         <p className="text-[19px] leading-relaxed" style={{ fontFamily: 'var(--font-body)', maxWidth: '68ch' }}>
           {text}
         </p>
+        {isEndOfExhibition && (
+          <div className="mt-10 flex flex-wrap gap-4 font-mono text-sm">
+            <button
+              onClick={() => {
+                window.location.hash = '/'
+                window.location.reload()
+              }}
+              className="rounded border border-[#c9a227] px-4 py-2 text-[#c9a227] hover:bg-[#2b241c]"
+            >
+              Return to the entrance
+            </button>
+            <Link
+              to="/read"
+              className="rounded border border-[#4a4030] px-4 py-2 hover:bg-[#2b241c]"
+              onClick={onClose}
+            >
+              Read as a timeline
+            </Link>
+          </div>
+        )}
       </div>
     </div>
   )
@@ -47,6 +80,7 @@ export function ExhibitPanel() {
       <CorridorPanelOverlay
         title={activeCorridorPanel.title}
         text={activeCorridorPanel.text}
+        isEndOfExhibition={activeCorridorPanel.isEndOfExhibition}
         onClose={closeCorridorPanel}
       />
     )
@@ -89,24 +123,36 @@ export function ExhibitPanel() {
             Image pending — see TODO.md
           </div>
         ) : (
-          <div className="mb-8 space-y-3">
-            {entry.images.map((image) => (
-              <img
-                key={image.file}
-                src={imageUrl(image.file)}
-                alt={image.alt}
-                className="w-full rounded border border-[#4a4030]"
-              />
-            ))}
+          <div className="mb-8 space-y-4">
+            {entry.images.map((image) => {
+              const credit = getCredit(image.creditId)
+              return (
+                <figure key={image.file} className="m-0">
+                  <img
+                    src={imageUrl(image.file)}
+                    alt={image.alt}
+                    className="w-full rounded border border-[#4a4030]"
+                  />
+                  {credit && (
+                    <figcaption className="mt-1.5 font-mono text-xs leading-relaxed text-[#a89a7e]">
+                      {credit.label && <span className="text-[#c9a227]">{credit.label}: </span>}
+                      {credit.title}. {credit.holder}. {credit.via}.
+                    </figcaption>
+                  )}
+                </figure>
+              )
+            })}
           </div>
         )}
 
-        <blockquote className="mb-8 border-l-2 border-[#c9a227] pl-4 italic text-[#e9e2d0]">
-          “{entry.sourceQuote.text}”
-          <footer className="mt-2 font-mono text-xs not-italic text-[#a89a7e]">
-            {entry.sourceTitle}, p. {entry.sourceQuote.page}
-          </footer>
-        </blockquote>
+        {entry.sourceQuote && (
+          <blockquote className="mb-8 border-l-2 border-[#c9a227] pl-4 italic text-[#e9e2d0]">
+            “{entry.sourceQuote.text}”
+            <footer className="mt-2 font-mono text-xs not-italic text-[#a89a7e]">
+              {entry.sourceQuote.inText ?? `${entry.sourceTitle}, p. ${entry.sourceQuote.page}`}
+            </footer>
+          </blockquote>
+        )}
 
         <div
           className="prose-exhibit space-y-5 text-[19px] leading-relaxed"

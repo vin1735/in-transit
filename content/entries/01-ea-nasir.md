@@ -3,6 +3,7 @@ id: ea-nasir-copper
 order: 1
 unit: Unit 2 – Land of Two Rivers
 title: "Letter from a Babylonian Copper Merchant"
+shortTitle: "Letter from a Copper Merchant"
 dateLabel: c. 1750 BCE
 sortYear: -1750
 place: Ur, southern Mesopotamia
@@ -40,16 +41,14 @@ corridorIn:
     - "A merchant named Ea-nāṣir imported it. A buyer named Nanni complained when it arrived short and low-grade."
   arch: "Into the Gulf · c. 1750 BCE"
   whereHeaded: >-
-    Ur, in southern Mesopotamia, around 1750 BCE. Mesopotamia had rich soil
-    but no copper. Every tool and weapon made of metal depended on imports.
+    Ur, in southern Mesopotamia, around 1750 BCE.
   whatConnects: >-
     Copper was mined in Magan, in today's Oman, and traded through Dilmun,
     in today's Bahrain. Merchants in Ur bought it there and shipped it home
     up the Persian Gulf.
   whyGlobal: >-
-    Long before empires, a city's survival already depended on strangers
-    across the sea. That meant it also depended on whether those strangers
-    could be trusted.
+    A city's survival depended on strangers across the sea, and on whether
+    those strangers could be trusted.
 status: draft
 generated:
   - plaque

@@ -6,9 +6,11 @@ import { museumLayout } from './museum'
 import { useGameStore } from '../store/useGameStore'
 import { getEntryById } from '../content/loader'
 import { imageUrl } from '../lib/assetUrl'
-import { estimateLineBlock, type TextLineSpec } from './textMetrics'
+import { estimateLineBlock, BANNER_BOARD_SIZE, type TextLineSpec } from './textMetrics'
 import { AutoSizedPanel, SDF_GLYPH_SIZE } from './AutoSizedPanel'
 import { Corridor } from './Corridor'
+import { ExitRoom } from './ExitRoom'
+import { getCredit } from '../content/credits'
 
 const SOLOKHA_ENTRY_ID = 'scythian-comb'
 const ARROW_PULSE_WINDOW = 3000 // ms — matches the spec's "brighten for 3s after a panel closes"
@@ -126,9 +128,13 @@ function WallDisplay({ entryId, x, z, yaw }: { entryId: string; x: number; z: nu
         (() => {
           const plaquePadding = 0.08
           const plaqueLineGap = 0.03
-          const titleSpec: TextLineSpec = { text: entry.title, fontSize: 0.09, maxWidth: 1.3 }
+          const titleSpec: TextLineSpec = {
+            text: entry.heroLabel ?? entry.title,
+            fontSize: 0.09,
+            maxWidth: 1.3,
+          }
           const subtitleSpec: TextLineSpec = {
-            text: `${entry.dateLabel} · ${entry.sourceType.toUpperCase()}`,
+            text: entry.heroLabel ? entry.dateLabel : `${entry.dateLabel} · ${entry.sourceType.toUpperCase()}`,
             fontSize: 0.065,
             maxWidth: 1.3,
           }
@@ -186,18 +192,86 @@ function WallDisplay({ entryId, x, z, yaw }: { entryId: string; x: number; z: nu
   )
 }
 
+/** A smaller wall-mounted panel for an entry's supporting (non-hero) image —
+ * a corroborating slide/object, shown in its own frame elsewhere in the room,
+ * separate from the hero vitrine. */
+function SupportingPanel({ entryId, x, z, yaw }: { entryId: string; x: number; z: number; yaw: number }) {
+  const entry = getEntryById(entryId)
+  const image = entry?.supportingImage
+  const credit = image ? getCredit(image.creditId) : undefined
+  const captionSpec: TextLineSpec | null = image
+    ? { text: `${credit?.title ?? image.alt}`, fontSize: 0.07, maxWidth: 1.1 }
+    : null
+  const captionHeight = captionSpec ? estimateLineBlock(captionSpec).height : 0
+
+  if (!image) return null
+
+  return (
+    <group position={[x, 0, z]} rotation={[0, yaw, 0]}>
+      <mesh position={[0, 1.9, -0.05]} castShadow receiveShadow>
+        <boxGeometry args={[1.1, 1.3, 0.06]} />
+        <meshStandardMaterial color="#120d08" roughness={0.8} />
+      </mesh>
+      <SupportingImage file={image.file} />
+      <spotLight
+        position={[0, 3.6, 0.8]}
+        target-position={[0, 1.9, 0.02]}
+        angle={0.5}
+        penumbra={0.6}
+        intensity={180}
+        distance={6}
+        color="#f4d27a"
+      />
+      {captionSpec && (
+        <>
+          <mesh position={[0, 1.9 - 0.65 - captionHeight / 2 - 0.06, 0.03]}>
+            <boxGeometry args={[1.1, captionHeight + 0.12, 0.02]} />
+            <meshStandardMaterial color="#1c1712" />
+          </mesh>
+          <Text
+            position={[0, 1.9 - 0.65 - captionHeight / 2 - 0.06, 0.05]}
+            fontSize={captionSpec.fontSize}
+            color="#c9b896"
+            anchorX="center"
+            anchorY="middle"
+            maxWidth={captionSpec.maxWidth}
+            textAlign="center"
+            material-toneMapped={false}
+            sdfGlyphSize={SDF_GLYPH_SIZE}
+          >
+            {captionSpec.text}
+          </Text>
+        </>
+      )}
+    </group>
+  )
+}
+
+function SupportingImage({ file }: { file: string }) {
+  const texture = useTexture(imageUrl(file))
+  texture.colorSpace = THREE.SRGBColorSpace
+  return (
+    <mesh position={[0, 1.9, 0.01]}>
+      <planeGeometry args={[1, 1.2]} />
+      <meshStandardMaterial map={texture} roughness={0.6} />
+    </mesh>
+  )
+}
+
 function DoorwayBanner({ x, z, yaw, lines }: { x: number; z: number; yaw: number; lines: string[] }) {
   const specs: TextLineSpec[] = [
-    { text: lines[0], fontSize: 0.16, maxWidth: 3 },
-    { text: lines[1], fontSize: 0.14, maxWidth: 3 },
-    { text: lines[2], fontSize: 0.11, maxWidth: 3 },
+    { text: lines[0], fontSize: 0.16, maxWidth: BANNER_BOARD_SIZE.width },
+    { text: lines[1], fontSize: 0.14, maxWidth: BANNER_BOARD_SIZE.width },
+    { text: lines[2], fontSize: 0.11, maxWidth: BANNER_BOARD_SIZE.width },
   ]
-  return <AutoSizedPanel x={x} z={z} yaw={yaw} y={4.4} lines={specs} />
+  return <AutoSizedPanel x={x} z={z} yaw={yaw} y={4.4} lines={specs} fixedSize={BANNER_BOARD_SIZE} />
 }
 
 function ExitBanner({ x, z, yaw, lines }: { x: number; z: number; yaw: number; lines: string[] }) {
-  const specs: TextLineSpec[] = [{ text: lines[0], fontSize: 0.14, maxWidth: 2.6 }]
-  return <AutoSizedPanel x={x} z={z} yaw={yaw} y={2.6} lines={specs} depth={0.05} />
+  const specs: TextLineSpec[] = [{ text: lines[0], fontSize: 0.14, maxWidth: BANNER_BOARD_SIZE.width }]
+  return (
+    <AutoSizedPanel x={x} z={z} yaw={yaw} y={2.6} lines={specs} depth={0.05} fixedSize={BANNER_BOARD_SIZE} />
+  )
 }
 
 const CHEVRON_GEOMETRY = (() => {
@@ -246,6 +320,9 @@ export function Scene() {
       {museumLayout.exhibits.map((ex) => (
         <WallDisplay key={ex.entryId} entryId={ex.entryId} x={ex.x} z={ex.z} yaw={ex.yaw} />
       ))}
+      {museumLayout.supportingPanels.map((p) => (
+        <SupportingPanel key={p.entryId} entryId={p.entryId} x={p.x} z={p.z} yaw={p.yaw} />
+      ))}
       {museumLayout.doorwayBanners.map((b, i) => (
         <DoorwayBanner key={i} {...b} />
       ))}
@@ -258,6 +335,7 @@ export function Scene() {
       {museumLayout.corridorContents.map((corridor) => (
         <Corridor key={corridor.forKey} corridor={corridor} />
       ))}
+      <ExitRoom panels={museumLayout.exitRoomPanels} />
     </>
   )
 }

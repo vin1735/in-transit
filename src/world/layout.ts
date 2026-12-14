@@ -1,4 +1,6 @@
 import type { Entry } from '../content/schema'
+import { BANNER_BOARD_SIZE } from './textMetrics'
+import { resolveBannerOcclusions, type OcclusionCheckable } from './occlusion'
 
 export interface WallSegment {
   id: string
@@ -73,15 +75,31 @@ export interface CorridorContent {
   toYear: number | null
 }
 
+export interface SupportingPanelPlacement {
+  entryId: string
+  x: number
+  z: number
+  yaw: number
+}
+
+export interface ExitRoomPanel {
+  key: 'synthesis' | 'bibliography' | 'credits' | 'endOfExhibition'
+  x: number
+  z: number
+  yaw: number
+}
+
 export interface MuseumLayout {
   walls: WallSegment[]
   floorSpans: FloorSpan[]
   exhibits: ExhibitPlacement[]
+  supportingPanels: SupportingPanelPlacement[]
   doorwayBanners: Banner[]
   exitBanners: Banner[]
   floorArrows: FloorArrow[]
   viewpoints: Viewpoint[]
   corridorContents: CorridorContent[]
+  exitRoomPanels: ExitRoomPanel[]
   bounds: FloorSpan
   playerSpawn: { x: number; z: number; yaw: number }
 }
@@ -100,7 +118,14 @@ const FLOOR_ARROW_SPACING = 2.2 // metres between chevrons along a path
 // Distance from a corridor's start to its arch panel. The previous room's exit
 // banner ("Next: ...") sits right at the corridor's start facing the same
 // direction, so the arch needs real clearance to not overlap it visually.
-const ARCH_DISTANCE_FROM_CURSOR = 4
+export const ARCH_DISTANCE_FROM_CURSOR = 4
+// Distance the "Next: ..." exit banner floats into the next corridor from the
+// gap, rather than mounting flush on the gap's own wall — a board this wide
+// mounted right at a room's exit can't simultaneously clear the room's far
+// wall AND the gap's own flanking wall (both constraints land on the same
+// axis and conflict at this room depth). Kept under ARCH_DISTANCE_FROM_CURSOR
+// so the "Next:" banner is passed before that corridor's own arch.
+export const EXIT_BANNER_DISTANCE = 2.5
 
 export interface Vec2 {
   x: number
@@ -217,11 +242,16 @@ export function generateLayout(entries: Entry[]): MuseumLayout {
   const walls: WallSegment[] = []
   const floorSpans: FloorSpan[] = []
   const exhibits: ExhibitPlacement[] = []
+  const supportingPanels: SupportingPanelPlacement[] = []
   const doorwayBanners: Banner[] = []
   const exitBanners: Banner[] = []
   const floorArrows: FloorArrow[] = []
   const viewpoints: Viewpoint[] = []
   const corridorContents: CorridorContent[] = []
+  // Every banner (doorway/exit/arch), tracked alongside its approach
+  // direction so the occlusion check (run once, after all walls exist) can
+  // raycast from realistic camera points and push any blocked banner back.
+  const occlusionList: OcclusionCheckable[] = []
 
   // Entrance lobby, fixed, matches Phase 1.
   const ENTRANCE: FloorSpan = { xMin: -5, xMax: 5, zMin: -6, zMax: 2 }
@@ -299,6 +329,15 @@ export function generateLayout(entries: Entry[]): MuseumLayout {
           x: cursor.x + dirIn.x * corridorLen * (0.12 + t * 0.76),
           z: cursor.z + dirIn.z * corridorLen * (0.12 + t * 0.76),
         }
+      })
+      occlusionList.push({
+        id: `arch-${entry.id}`,
+        x: archPos.x,
+        z: archPos.z,
+        yaw: yawFromDir(dirIn),
+        approachDir: dirIn,
+        width: BANNER_BOARD_SIZE.width,
+        maxApproachDistance: ARCH_DISTANCE_FROM_CURSOR,
       })
       corridorContents.push({
         forKey: entry.id,
@@ -393,19 +432,64 @@ export function generateLayout(entries: Entry[]): MuseumLayout {
       interactRadius: 3.5,
     })
 
+    // A second, smaller wall panel for an entry's supporting (non-hero) image,
+    // mounted on the room's solid side wall (the side opposite the exit),
+    // facing the centerline — same facing convention as corridor connection panels.
+    if (entry.supportingImage) {
+      const panelDepth = roomSize * 0.55
+      const panelWallInset = 0.1
+      const along = { x: roomNear.x + u.x * panelDepth, z: roomNear.z + u.z * panelDepth }
+      const panelOffset = roomSize / 2 - panelWallInset
+      const facing = { x: v.x, z: v.z }
+      supportingPanels.push({
+        entryId: entry.id,
+        x: along.x - v.x * panelOffset,
+        z: along.z - v.z * panelOffset,
+        yaw: yawFromDir({ x: -facing.x, z: -facing.z }),
+      })
+    }
+
     doorwayBanners.push({
       x: roomNear.x,
       z: roomNear.z,
       yaw: yawFromDir(u),
       lines: [entry.unit, entry.title, `${entry.dateLabel} · ${entry.place}`],
     })
+    occlusionList.push({
+      id: `doorway-${entry.id}`,
+      x: roomNear.x,
+      z: roomNear.z,
+      yaw: yawFromDir(u),
+      approachDir: u,
+      width: BANNER_BOARD_SIZE.width,
+    })
+
+    // The exit banner's board runs along u (the room's depth axis, same as
+    // the wall it's mounted flush against) — if the exit sits close to the
+    // room's far wall AND the gap's own flanking wall — two constraints that
+    // can't both be satisfied by any position flush on that wall, given this
+    // room's depth. Floats the banner a short way into the NEXT corridor
+    // instead (same move already proven for the arch below): clear of both,
+    // same facing, same meaning ("you're about to leave, here's what's next").
+    // The walkable exit point itself (exitPoint — walls, collision, floor
+    // arrows, the next corridor's cursor) is untouched.
+    const exitBannerPos = { x: exitPoint.x + v.x * EXIT_BANNER_DISTANCE, z: exitPoint.z + v.z * EXIT_BANNER_DISTANCE }
 
     const next = sorted[i + 1]
     exitBanners.push({
-      x: exitPoint.x,
-      z: exitPoint.z,
+      x: exitBannerPos.x,
+      z: exitBannerPos.z,
       yaw: yawFromDir(v),
-      lines: next ? [`Next: ${next.title} · ${next.dateLabel} →`] : ['Exit: What Travelled →'],
+      lines: next ? [`Next: ${next.shortTitle ?? next.title} · ${next.dateLabel} →`] : ['Exit: What Travelled →'],
+    })
+    occlusionList.push({
+      id: `exit-${entry.id}`,
+      x: exitBannerPos.x,
+      z: exitBannerPos.z,
+      yaw: yawFromDir(v),
+      approachDir: v,
+      width: BANNER_BOARD_SIZE.width,
+      maxApproachDistance: EXIT_BANNER_DISTANCE,
     })
 
     // Floor signage: a chevron path from the display to the exit doorway,
@@ -451,11 +535,24 @@ export function generateLayout(entries: Entry[]): MuseumLayout {
     walls.push(...wallAlongX('exit-corridor-b', cursor.z + CORRIDOR_WIDTH / 2, cursor.x, exitHallNear.x))
   }
   floorArrows.push(...pointsAlong(cursor, exitHallNear, FLOOR_ARROW_SPACING))
+  const exitHallArchPos = {
+    x: cursor.x + dirIn.x * ARCH_DISTANCE_FROM_CURSOR,
+    z: cursor.z + dirIn.z * ARCH_DISTANCE_FROM_CURSOR,
+  }
+  occlusionList.push({
+    id: 'arch-exit',
+    x: exitHallArchPos.x,
+    z: exitHallArchPos.z,
+    yaw: yawFromDir(dirIn),
+    approachDir: dirIn,
+    width: BANNER_BOARD_SIZE.width,
+    maxApproachDistance: ARCH_DISTANCE_FROM_CURSOR,
+  })
   corridorContents.push({
     forKey: 'exit',
     archPosition: {
-      x: cursor.x + dirIn.x * ARCH_DISTANCE_FROM_CURSOR,
-      z: cursor.z + dirIn.z * ARCH_DISTANCE_FROM_CURSOR,
+      x: exitHallArchPos.x,
+      z: exitHallArchPos.z,
       yaw: yawFromDir(dirIn),
     },
     archText: 'Four stops, one pattern: people chose what to take',
@@ -502,6 +599,52 @@ export function generateLayout(entries: Entry[]): MuseumLayout {
     yaw: yawFromDir(u),
   })
 
+  // Exit hall content: a synthesis wall (far wall), bibliography + credits
+  // walls (the two side walls), and a readable "end of exhibition" marker
+  // near the entrance so the walk never just dead-ends at a blank wall.
+  const exitPerp = rot90(u, true)
+  const exitWallInset = 0.15
+  const exitRoomPanels: ExitRoomPanel[] = [
+    {
+      key: 'synthesis',
+      x: exitHallNear.x + u.x * (EXIT_HALL_SIZE * 0.85),
+      z: exitHallNear.z + u.z * (EXIT_HALL_SIZE * 0.85),
+      yaw: yawFromDir(u),
+    },
+    {
+      key: 'bibliography',
+      x: exitHallNear.x + u.x * (EXIT_HALL_SIZE * 0.5) + exitPerp.x * (EXIT_HALL_SIZE / 2 - exitWallInset),
+      z: exitHallNear.z + u.z * (EXIT_HALL_SIZE * 0.5) + exitPerp.z * (EXIT_HALL_SIZE / 2 - exitWallInset),
+      yaw: yawFromDir({ x: -exitPerp.x, z: -exitPerp.z }),
+    },
+    {
+      key: 'credits',
+      x: exitHallNear.x + u.x * (EXIT_HALL_SIZE * 0.5) - exitPerp.x * (EXIT_HALL_SIZE / 2 - exitWallInset),
+      z: exitHallNear.z + u.z * (EXIT_HALL_SIZE * 0.5) - exitPerp.z * (EXIT_HALL_SIZE / 2 - exitWallInset),
+      yaw: yawFromDir({ x: exitPerp.x, z: exitPerp.z }),
+    },
+    {
+      key: 'endOfExhibition',
+      x: exitHallNear.x + u.x * (EXIT_HALL_SIZE * 0.35),
+      z: exitHallNear.z + u.z * (EXIT_HALL_SIZE * 0.35),
+      yaw: yawFromDir(u),
+    },
+  ]
+
+  // Occlusion check, run once against the complete wall list: for every
+  // banner, raycast from 5 approach points to its left/center/right against
+  // every wall, and push any blocked banner further along its approach path
+  // until every ray is clear (linked banners move with it — see above).
+  const { positions: resolvedPositions } = resolveBannerOcclusions(occlusionList, walls)
+  sorted.forEach((entry, i) => {
+    const doorwayPos = resolvedPositions.get(`doorway-${entry.id}`)
+    if (doorwayPos) Object.assign(doorwayBanners[i], doorwayPos)
+    const archPos = resolvedPositions.get(`arch-${entry.id}`)
+    if (archPos) Object.assign(corridorContents[i].archPosition, archPos)
+  })
+  const exitArchPos = resolvedPositions.get('arch-exit')
+  if (exitArchPos) Object.assign(corridorContents[corridorContents.length - 1].archPosition, exitArchPos)
+
   const bounds: FloorSpan = {
     xMin: Math.min(...floorSpans.map((s) => s.xMin)),
     xMax: Math.max(...floorSpans.map((s) => s.xMax)),
@@ -513,11 +656,13 @@ export function generateLayout(entries: Entry[]): MuseumLayout {
     walls,
     floorSpans,
     exhibits,
+    supportingPanels,
     doorwayBanners,
     exitBanners,
     floorArrows,
     viewpoints,
     corridorContents,
+    exitRoomPanels,
     bounds,
     playerSpawn: { x: 0, z: 0, yaw: 0 },
   }

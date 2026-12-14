@@ -8,11 +8,11 @@ interface GameState {
   setPointerLocked: (locked: boolean) => void
   nearbyExhibitId: string | null
   setNearbyExhibitId: (id: string | null) => void
-  activeCorridorPanel: { title: string; text: string } | null
-  openCorridorPanel: (panel: { title: string; text: string }) => void
+  activeCorridorPanel: { title: string; text: string; isEndOfExhibition?: boolean } | null
+  openCorridorPanel: (panel: { title: string; text: string; isEndOfExhibition?: boolean }) => void
   closeCorridorPanel: () => void
-  nearbyCorridorPanel: { title: string; text: string } | null
-  setNearbyCorridorPanel: (panel: { title: string; text: string } | null) => void
+  nearbyCorridorPanel: { title: string; text: string; isEndOfExhibition?: boolean } | null
+  setNearbyCorridorPanel: (panel: { title: string; text: string; isEndOfExhibition?: boolean } | null) => void
   sprinting: boolean
   setSprinting: (sprinting: boolean) => void
   hasEntered: boolean

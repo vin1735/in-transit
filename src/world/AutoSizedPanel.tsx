@@ -1,12 +1,20 @@
 import { useMemo } from 'react'
 import { Text } from '@react-three/drei'
-import { estimateLineBlock, estimatePanelSize, type TextLineSpec } from './textMetrics'
+import { estimateLineBlock, estimatePanelSize, fitLinesToBoard, type TextLineSpec } from './textMetrics'
 
 export const SDF_GLYPH_SIZE = 128 // crisper than drei's default (64), worth it for headline-sized panel text
 
 /** A panel whose backing plate is sized to fit its (possibly multi-line) text,
  * instead of a fixed box the text can overflow. Shared by room banners and
- * corridor signage. */
+ * corridor signage.
+ *
+ * Pass `fixedSize` to flip this to the banner template instead: one fixed
+ * board size, shared by every banner, with font sizes shrunk together (down
+ * to a floor) until the text wraps to at most 3 lines — rather than the panel
+ * growing to fit the text. Two banners positioned close together (the
+ * previous room's exit banner and the next corridor's arch, say) both being
+ * the same fixed size is what keeps them from visually overlapping down a
+ * hallway the way differently-sized auto-grown panels could. */
 export function AutoSizedPanel({
   x,
   z,
@@ -15,6 +23,7 @@ export function AutoSizedPanel({
   lines,
   depth = 0.06,
   highlighted = false,
+  fixedSize,
 }: {
   x: number
   z: number
@@ -23,9 +32,23 @@ export function AutoSizedPanel({
   lines: TextLineSpec[]
   depth?: number
   highlighted?: boolean
+  fixedSize?: { width: number; height: number }
 }) {
-  const { width, height } = useMemo(() => estimatePanelSize(lines), [lines])
-  let cursorY = height / 2 - 0.16 / 2 // start near the top, inside the padding
+  const grown = useMemo(() => estimatePanelSize(lines), [lines])
+  const fitted = useMemo(
+    () => (fixedSize ? fitLinesToBoard(lines, fixedSize.width) : lines),
+    [lines, fixedSize],
+  )
+  const { width, height } = fixedSize ?? grown
+  const renderLines = fixedSize ? fitted : lines
+  // Fixed-size boards center their (now-shrunk) content vertically, since a
+  // short "Next: ..." line in the same board as a 3-line doorway banner
+  // shouldn't look pinned to the top with empty space below. Grow-to-fit
+  // panels keep the original top-anchored behavior — they're always full.
+  const contentHeight = fixedSize
+    ? renderLines.reduce((sum, line, i) => sum + estimateLineBlock(line).height + (i > 0 ? 0.02 : 0), 0)
+    : height - 0.16
+  let cursorY = contentHeight / 2
 
   return (
     <group position={[x, y, z]} rotation={[0, yaw, 0]}>
@@ -37,7 +60,7 @@ export function AutoSizedPanel({
           emissiveIntensity={highlighted ? 1 : 0}
         />
       </mesh>
-      {lines.map((line, i) => {
+      {renderLines.map((line, i) => {
         // Use the same (possibly multi-line, wrapped) block height the backing
         // plate was sized from — not a flat one-line assumption — so a line
         // that wraps doesn't push the next line's position into its own text.

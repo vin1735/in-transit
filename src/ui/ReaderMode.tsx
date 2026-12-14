@@ -90,12 +90,14 @@ export function ReaderMode() {
                 {entry.dateLabel} · {entry.place}
               </p>
 
-              <blockquote className="mb-6 border-l-2 border-[#c9a227] pl-4 italic">
-                “{entry.sourceQuote.text}”
-                <footer className="mt-2 font-mono text-xs not-italic text-[#a89a7e]">
-                  {entry.sourceTitle}, p. {entry.sourceQuote.page}
-                </footer>
-              </blockquote>
+              {entry.sourceQuote && (
+                <blockquote className="mb-6 border-l-2 border-[#c9a227] pl-4 italic">
+                  “{entry.sourceQuote.text}”
+                  <footer className="mt-2 font-mono text-xs not-italic text-[#a89a7e]">
+                    {entry.sourceQuote.inText ?? `${entry.sourceTitle}, p. ${entry.sourceQuote.page}`}
+                  </footer>
+                </blockquote>
+              )}
 
               <div className="space-y-4 text-[19px] leading-relaxed" style={{ maxWidth: '68ch' }}>
                 {entry.body.split('\n\n').map((para, i) => (

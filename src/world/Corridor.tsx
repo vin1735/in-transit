@@ -5,7 +5,7 @@ import { Text } from '@react-three/drei'
 import type { CorridorContent } from './layout'
 import { useGameStore } from '../store/useGameStore'
 import { AutoSizedPanel, SDF_GLYPH_SIZE } from './AutoSizedPanel'
-import type { TextLineSpec } from './textMetrics'
+import { BANNER_BOARD_SIZE, type TextLineSpec } from './textMetrics'
 
 function yearLabel(year: number): string {
   return `${Math.abs(Math.round(year))} ${year < 0 ? 'BCE' : 'CE'}`
@@ -144,7 +144,9 @@ function ConnectionPanel({
 }
 
 export function Corridor({ corridor }: { corridor: CorridorContent }) {
-  const archSpecs: TextLineSpec[] = corridor.archText ? [{ text: corridor.archText, fontSize: 0.15, maxWidth: 3.2 }] : []
+  const archSpecs: TextLineSpec[] = corridor.archText
+    ? [{ text: corridor.archText, fontSize: 0.15, maxWidth: BANNER_BOARD_SIZE.width }]
+    : []
 
   return (
     <>
@@ -155,6 +157,7 @@ export function Corridor({ corridor }: { corridor: CorridorContent }) {
           yaw={corridor.archPosition.yaw}
           y={3.6}
           lines={archSpecs}
+          fixedSize={BANNER_BOARD_SIZE}
         />
       )}
       {corridor.waypointDots.length > 0 && <RouteMap corridor={corridor} />}
